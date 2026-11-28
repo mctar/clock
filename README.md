@@ -1,12 +1,14 @@
 # Time by numbers
 
 A wall clock that paints itself by numbers. It grew out of a paint-by-number timer in a workshop slide deck.
+It paints in six styles (oil, watercolour, crayon, cut paper, mosaic and ink) with six palettes. Tap the
+digits to choose.
 
 **Live at [clock.btrbot.com](https://clock.btrbot.com/)**
 
 ## How to read it
 
-Three rings of hand-drawn, numbered fields, painted in clockwise from the top with a bristle brush:
+Three rings of hand-drawn, numbered fields, painted in clockwise from the top:
 
 | Ring | Fields | Painted over | Washes off |
 | --- | --- | --- | --- |
@@ -16,13 +18,38 @@ Three rings of hand-drawn, numbered fields, painted in clockwise from the top wi
 
 - Each ring works like a clock hand: the painted part shows how far the time has got. The digits and the
   date sit in the middle.
-- When a ring is full, its paint fades away and a new ring is drawn with new fields and new numbers. Every
-  minute, hour and half day gets its own painting. The same time always gets the same painting, so a reload
-  carries on where the clock was.
+- Fresh paint is wet and shiny. The gloss dries in about ten seconds on the seconds ring, and over minutes
+  on the other two, so the shine always shows where "now" is.
+- When a ring is full, water sweeps round it clockwise from twelve and washes the paint off, leaving a faint
+  stain that fades. A new ring is drawn with new fields and new numbers. Every minute, hour and half day gets
+  its own painting. The same time always gets the same painting, so a reload carries on where the clock was.
 - At noon and midnight all three rings fill up and wash off together.
-- The paint follows the day: more deep violets at night, more lavender, amber and cream around midday. In
-  the hours ring, each hour's field takes the colours of that hour.
+- The paint follows the day: darker paints at night, lighter and warmer ones around midday. In the hours
+  ring, each hour's field takes the colours of that hour.
 - From 22:00 to 07:00 the background goes dark.
+
+## Styles and palettes
+
+Tap the digits in the middle. The digits make way for a small menu: the styles in words, and the palettes
+as little rings of their five paints. The clock repaints around the menu as soon as you choose. Tap anywhere
+else, or wait twelve seconds, and the digits come back. Nothing else on the clock is touchable, and nothing is
+shown until you tap.
+
+| Style | What it looks like | Own palette |
+| --- | --- | --- |
+| **Oil** | Bristle brushwork on linen. Long sweeps along the ring or short strokes across it, each stroke running dry at the end, with a thick edge of paint. The printed number shows faintly through. | Dusk: violets, rose, amber, cream |
+| **Watercolour** | See-through washes on rough white paper. They darken where they overlap and dry with a darker edge, the pigment settles into specks, and the numbers show through. | Harbour: navy, slate, sea green, coral, sand |
+| **Crayon** | A firm line round each field, then diagonal hatching and a lighter pass across it. The wax skips over the paper's tooth. | Orchard: deep green, leaf, mustard, tomato, cream |
+| **Cut paper** | One flat piece of coloured paper per field, laid down clockwise, with a soft shadow. The easiest to read from across a room. | Bauhaus: near-black, cobalt, red, yellow, stone |
+| **Mosaic** | Tiles set one at a time in rows that follow the ring, with grout between. | Clay: umber, terracotta, ochre, sage, bone |
+| **Ink** | Broad ink strokes in greys that dry into white streaks, on fibrous paper, with a small red seal at the end of each hour. | Sumi: ink greys with a touch of vermilion |
+| **Daily** | A different style each day, with its own palette. It changes at midnight, when all three rings wash off anyway. | |
+
+Any palette goes with any style. Choosing a style also brings back its own palette; choose a palette after
+that to mix. The fields and numbers stay the same whichever style and palette you pick. Only the medium changes.
+
+The choice is saved on the tablet, so it survives reloads and restarts. A `style` or `palette` in the address
+takes precedence over the menu, so leave them out of Fully's Start URL if you want to choose on the clock.
 
 ## Files
 
@@ -37,7 +64,11 @@ Three rings of hand-drawn, numbered fields, painted in clockwise from the top wi
 - [clock.btrbot.com/?at=11:59:50](https://clock.btrbot.com/?at=11:59:50) shows noon, when all three rings wash off together.
 - [clock.btrbot.com/?at=23:50&speed=60](https://clock.btrbot.com/?at=23:50&speed=60) runs time 60 times faster, across midnight.
 - [clock.btrbot.com/?at=23:30](https://clock.btrbot.com/?at=23:30) shows the night colours.
-- [clock.btrbot.com/?debug=1](https://clock.btrbot.com/?debug=1) adds a status line: frames per second, uptime, errors, how far each ring is painted.
+- Each style: [oil](https://clock.btrbot.com/?style=oil), [watercolour](https://clock.btrbot.com/?style=watercolour),
+  [crayon](https://clock.btrbot.com/?style=crayon), [cut paper](https://clock.btrbot.com/?style=paper),
+  [mosaic](https://clock.btrbot.com/?style=mosaic), [ink](https://clock.btrbot.com/?style=ink).
+- [clock.btrbot.com/?debug=1](https://clock.btrbot.com/?debug=1) adds a status line: style, frames per second, how many
+  milliseconds of work each second takes, uptime, errors, how far each ring is painted.
 
 Opening `index.html` straight from disk works too.
 
@@ -47,7 +78,9 @@ Add these to the address, for example `https://clock.btrbot.com/?lang=no&night=2
 
 | Setting | What it does |
 | --- | --- |
-| `lang=no` / `lang=is` | Date in Norwegian or Icelandic. English if left out. |
+| `style=ink` | Paint in one style: `oil`, `watercolour`, `crayon`, `paper` (cut paper), `mosaic`, `ink`, or `daily` for a new one each day. Overrides the menu. |
+| `palette=harbour` | Paint with one palette: `dusk`, `harbour`, `orchard`, `clay`, `bauhaus`, `sumi`. Left out: the style's own. Overrides the menu. |
+| `lang=no` / `lang=is` | Date and menu in Norwegian or Icelandic. English if left out. |
 | `h12=1` | 12-hour clock, with am or pm on the date line. |
 | `date=0` | No date line. |
 | `night=21-6` | When it goes dark (also `21:30-6:45`). `night=off` keeps it light all the time. |
@@ -112,7 +145,11 @@ How it is hosted: the GitHub repo `mctar/clock` publishes from `main` with GitHu
   up a little more slowly; it never freezes.
 - **The seconds ring has its own small layer.** The part of the screen that changes 25 times a second is
   kept small, so an old tablet doesn't redraw the whole face every frame. On a 2026 laptop, a whole minute
-  of seconds painting takes about 35 ms of work.
+  of seconds painting takes 1 to 8 ms of work, depending on the style, and the clock as a whole uses about
+  1% of one processor core. The debug line (`?debug=1`) shows the same figure on the tablet itself.
+- **Effects that change over time are cheap.** The gloss of fresh paint is redrawn about twelve times a
+  second on the small seconds layer and every second and a half on the rest. The paper grain is one small
+  image made at start. The wash is a few sweeps of an eraser over a copy of the old paint.
 - **A watchdog restarts the heartbeat** if it ever stops.
 - **Errors are counted.** 20 in an hour and the painting starts fresh. At 60, the clock shows digits only,
   then tries painting again after an hour without errors. Showing the time always comes first.
@@ -130,7 +167,11 @@ How it is hosted: the GitHub repo `mctar/clock` publishes from `main` with GitHu
 
 Everything is in `index.html`:
 
-- `RINGS` sets the size of each ring, how often its fields are split in two, and what it counts.
-- The five paints are in `NUM`. Each is hue, saturation and lightness.
+- `RINGS` sets the size of each ring, how often its fields are split in two, what it counts, its brush
+  size, how long its paint stays wet, and the size of its mosaic tiles.
+- `PALETTES` holds the palettes: five paints each, darkest first, as hue, saturation and lightness.
+- `STYLES` sets each style's own palette, paper, gloss, dried edge and how far the paint strays over the
+  line. `THEMES` holds each style's paper, digits, outlines and numbers, by day and by night.
+- Each style's marks are made in `genOil`, `genWater`, `genCrayon`, `genPaper`, `genMosaic` and `genInk`,
+  and drawn by the `draw…` functions under them.
 - How often each paint is used, by time of day, is in `weightsFor`.
-- The day and night colours of the background, outlines and digits are in the `<style>` block at the top.

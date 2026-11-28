@@ -12,7 +12,8 @@
 <title>Time by numbers</title>
 <style>
 /* Time by numbers. A wall clock that paints itself by numbers.
-   One file. No network, no libraries, no fonts to fetch. Written in plain old JavaScript so that old tablets run it too. */
+   One file. No network, no libraries, no fonts to fetch. Written in plain old JavaScript so that old tablets run it too.
+   The colours of paper, lines and digits for each style are written into the #look sheet below by the script. */
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden}
 body{background-color:#FAECE1;color:#2F2A4D;cursor:default;
  -webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;-webkit-touch-callout:none;
@@ -28,46 +29,70 @@ body{background-color:#FAECE1;color:#2F2A4D;cursor:default;
 .ol{fill:none;stroke:#2F2A4D;stroke-width:1.1;stroke-linejoin:round;-webkit-transition:stroke 40s linear;transition:stroke 40s linear}
 .nm{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Noto Serif','Droid Serif',serif;
  fill:#2F2A4D;fill-opacity:.82;text-anchor:middle;-webkit-transition:fill 40s linear;transition:fill 40s linear}
-#time,#date{position:absolute;left:0;width:100%;text-align:center;white-space:nowrap;line-height:1}
+#time,#date{position:absolute;left:0;width:100%;text-align:center;white-space:nowrap;line-height:1;
+ -webkit-transition:opacity .35s ease;transition:opacity .35s ease}
 #time span,#date span{display:inline-block}
 #time{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Noto Serif','Droid Serif',serif;font-weight:400;
  letter-spacing:-.02em;-webkit-font-feature-settings:'lnum' 1,'tnum' 1;font-feature-settings:'lnum' 1,'tnum' 1;font-variant-numeric:lining-nums tabular-nums}
 #date{font-family:'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
- color:#6A5F80;-webkit-transition:color 40s linear;transition:color 40s linear}
-/* night: the paper goes dark so the clock does not light up the room */
-body.night{background-color:#1F1B30;color:#E9DDD3}
-body.night #date{color:#978BAE}
-body.night .ol{stroke:#B9ADC9}
-body.night .nm{fill:#B9ADC9;fill-opacity:.7}
-body.night #paint{opacity:.9}
+ color:#6A5F80;-webkit-transition:color 40s linear,opacity .35s ease;transition:color 40s linear,opacity .35s ease}
+/* a newly chosen look settles in quickly */
+body.swift,body.swift #date,body.swift .ol,body.swift .nm{-webkit-transition-duration:1.5s;transition-duration:1.5s}
+/* the grain of the paper, laid over everything */
+#grain{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;background-repeat:repeat}
+body.night #grain{opacity:.5}
+/* the menu: tap the digits. It takes their place, and leaves when you tap anywhere else. */
+#menu{position:absolute;left:0;top:0;width:100%;height:100%;opacity:0;visibility:hidden;
+ -webkit-transition:opacity .35s ease,visibility 0s linear .35s;transition:opacity .35s ease,visibility 0s linear .35s}
+body.menu #menu{opacity:1;visibility:visible;-webkit-transition:opacity .35s ease;transition:opacity .35s ease}
+body.menu #time,body.menu #date{opacity:0}
+#disc{position:absolute;display:table;text-align:center}
+#disc>div{display:table-cell;vertical-align:middle}
+.ro{white-space:nowrap}
+.op{display:inline-block;margin:0;border:0;background:none;padding:.55em .5em .2em;color:inherit;opacity:.5;cursor:pointer;outline:0;
+ font:600 1em/1 'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+ -webkit-appearance:none;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-transition:opacity .25s;transition:opacity .25s}
+.op:after{content:'';display:block;width:.3em;height:.3em;border-radius:50%;margin:.45em auto 0;background:transparent}
+.op.sel{opacity:1}
+.op.sel:after{background:currentColor}
+#mPal{margin-top:1em}
+.sw{display:inline-block;width:2.4em;height:2.4em;margin:0 .2em;border-radius:50%;cursor:pointer;vertical-align:middle;
+ -webkit-transition:box-shadow .25s;transition:box-shadow .25s}
+.sw.sel{box-shadow:0 0 0 .11em currentColor}
+.sw canvas{width:100%;height:100%;display:block}
 /* while starting up, nothing fades */
 body.boot,body.boot *{-webkit-transition:none!important;transition:none!important}
 /* digits only, if the painting ever fails */
 body.plain #art{display:none}
 #debug{position:fixed;left:10px;bottom:8px;font:11px/1.35 Menlo,monospace;color:#6A5F80;display:none;white-space:pre}
 </style>
+<style id="look"></style>
 </head>
 <body class="boot">
 <div id="stage"><div id="face" class="blank">
  <div id="art">
   <div class="lines" id="lines0"></div><div class="lines" id="lines1"></div><div class="lines" id="lines2"></div>
-  <div id="paint"><canvas id="slow"></canvas><canvas id="slowWash"></canvas><canvas id="fast"></canvas><canvas id="fastWash"></canvas></div>
+  <div id="paint"><canvas id="slow"></canvas><canvas id="slowWet"></canvas><canvas id="slowWash"></canvas><canvas id="fast"></canvas><canvas id="fastWet"></canvas><canvas id="fastWash"></canvas></div>
  </div>
  <div id="time"><span></span></div><div id="date"><span></span></div>
+ <div id="menu"><div id="disc"><div><div id="mStyle"></div><div id="mPal"></div></div></div></div>
 </div></div>
+<div id="grain"></div>
 <div id="debug"></div>
 <script>
 (function () {
 'use strict';
 
-var VERSION = '2.0 (2026-11-28)';
+var VERSION = '3.0 (2026-11-28)';
 var doc = document, win = window;
 function $(id) { return doc.getElementById(id); }
 
 /* ---------------------------------------------------------------------------------------------
    SETTINGS. All optional, added to the address. Example: index.html?lang=no&night=22-6
+     style=oil      oil, watercolour, crayon, paper (cut paper), mosaic, ink, or daily (a new one each day)
+     palette=dusk   dusk, harbour, orchard, clay, bauhaus, sumi. Left out: the style's own.
      h12=1          12-hour clock
-     lang=en|no|is  language of the date line (English, Norwegian, Icelandic)
+     lang=en|no|is  language of the date line and the menu (English, Norwegian, Icelandic)
      date=0         no date line
      night=22-7     hours when the paper goes dark (also 21:30-6:45). night=off keeps it light.
      theme=dark     always dark. theme=light always light.
@@ -75,6 +100,8 @@ function $(id) { return doc.getElementById(id); }
      at=14:59:30    start at another time (to try it out)
      speed=60       let time run faster (to try it out)
      debug=1        show a small status line
+   Style and palette can also be chosen on the clock: tap the digits. That choice is kept on the device,
+   but a style or palette in the address wins.
    --------------------------------------------------------------------------------------------- */
 var Q = {};
 (function () {
@@ -89,13 +116,16 @@ var Q = {};
 var LANGS = {
   en: { days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
         months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
-        sep: ' ' },
+        sep: ' ',
+        look: { oil: 'Oil', water: 'Watercolour', crayon: 'Crayon', paper: 'Cut paper', mosaic: 'Mosaic', ink: 'Ink', daily: 'Daily' } },
   no: { days: ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'],
         months: ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'],
-        sep: '. ' },
+        sep: '. ',
+        look: { oil: 'Olje', water: 'Akvarell', crayon: 'Fargekritt', paper: 'Papirklipp', mosaic: 'Mosaikk', ink: 'Tusj', daily: 'Hver dag' } },
   is: { days: ['sunnudagur', 'mánudagur', 'þriðjudagur', 'miðvikudagur', 'fimmtudagur', 'föstudagur', 'laugardagur'],
         months: ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'],
-        sep: '. ' }
+        sep: '. ',
+        look: { oil: 'Olía', water: 'Vatnslitir', crayon: 'Vaxlitir', paper: 'Klippimynd', mosaic: 'Mósaík', ink: 'Blek', daily: 'Daglega' } }
 };
 LANGS.nb = LANGS.no;
 
@@ -134,6 +164,67 @@ function clockNow() {
   return new Date((TEST_START === null ? BOOT : TEST_START) + (Date.now() - BOOT) * SPEED);
 }
 function ms() { return win.performance && performance.now ? performance.now() : Date.now(); }
+function dayNumber(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000); }   // the local date
+
+/* ---------------------------------------------------------------------------------------------
+   LOOKS. A style is the medium; a palette is the five paints, darkest first.
+   Every style has a palette of its own, and any palette goes with any style.
+     comp   1: layers of paint darken each other, like glazes (watercolour, ink)
+     sheen  how glossy fresh paint is; it dries in seconds on the seconds ring, minutes on the others
+     rim    the darker edge left where paint dries against a line: strength, width
+     ghost  how much the printed number shows through the paint
+     wob    how far the paint may stray over the line, and fall short of it
+   --------------------------------------------------------------------------------------------- */
+var STYLE_ORDER = ['oil', 'water', 'crayon', 'paper', 'mosaic', 'ink'];
+var STYLE_ALIAS = { watercolour: 'water', watercolor: 'water', akvarell: 'water', cutpaper: 'paper', 'cut-paper': 'paper', collage: 'paper' };
+var PAL_ORDER = ['dusk', 'harbour', 'orchard', 'clay', 'bauhaus', 'sumi'];
+var PALETTES = {
+  dusk:    { p: [[259, 46, 33], [255, 40, 52], [318, 26, 70], [36, 78, 56], [42, 62, 86]] },
+  harbour: { p: [[214, 50, 24], [204, 32, 44], [172, 30, 46], [12, 66, 60], [40, 46, 82]] },
+  orchard: { p: [[152, 38, 24], [96, 36, 44], [42, 80, 54], [8, 66, 52], [48, 66, 84]] },
+  clay:    { p: [[16, 40, 24], [14, 52, 45], [34, 60, 60], [92, 18, 56], [36, 40, 84]] },
+  bauhaus: { p: [[228, 24, 16], [218, 72, 40], [4, 74, 50], [46, 90, 56], [40, 16, 78]] },
+  sumi:    { p: [[225, 10, 13], [225, 8, 29], [225, 6, 47], [220, 6, 66], [6, 74, 50]], w: [1.25, 1.15, 1, 1.05, 0.1] }
+};
+var STYLES = {
+  oil:    { pal: 'dusk',    paper: 'linen',  comp: 0, sheen: 0.5, rim: [0.16, 2.0], ghost: 0.09, gran: 0, seal: 0, wob: [2.4, 1.2], kn: 6 },
+  water:  { pal: 'harbour', paper: 'cold',   comp: 1, sheen: 0.26, rim: [0.27, 2.2], ghost: 0,    gran: 1, seal: 0, wob: [3.0, 1.6], kn: 6 },
+  crayon: { pal: 'orchard', paper: 'tooth',  comp: 0, sheen: 0,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [1.8, 1.8], kn: 6 },
+  paper:  { pal: 'bauhaus', paper: 'smooth', comp: 0, sheen: 0,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [1.2, 0.8], kn: 3 },
+  mosaic: { pal: 'clay',    paper: 'stone',  comp: 0, sheen: 0,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3 },
+  ink:    { pal: 'sumi',    paper: 'fibre',  comp: 0, sheen: 0.3, rim: [0.22, 1.6], ghost: 0,    gran: 0, seal: 1, wob: [2.6, 1.4], kn: 6 }
+};
+// Paper, digits, date, outlines and numbers for each style, by day and by night. grout: the mortar between mosaic tiles.
+var THEMES = {
+  oil:    [{ bg: '#FAECE1', ink: '#2F2A4D', sub: '#6A5F80', ol: '#2F2A4D', ow: 1.1, nm: '#2F2A4D', no: 0.82 },
+           { bg: '#1F1B30', ink: '#E9DDD3', sub: '#978BAE', ol: '#B9ADC9', ow: 1.1, nm: '#B9ADC9', no: 0.7, po: 0.9 }],
+  water:  [{ bg: '#FBF8F2', ink: '#233041', sub: '#6B7686', ol: '#8D96A3', ow: 0.8, nm: '#7D8794', no: 0.95 },
+           { bg: '#19202A', ink: '#DCE3EB', sub: '#8994A3', ol: '#5D6878', ow: 0.8, nm: '#7F8A99', no: 0.9, po: 0.95 }],
+  crayon: [{ bg: '#FBF8EF', ink: '#24221F', sub: '#6E685F', ol: '#24221F', ow: 1.5, nm: '#24221F', no: 0.7 },
+           { bg: '#1D1C1A', ink: '#EDE7DB', sub: '#9B948A', ol: '#A8A194', ow: 1.3, nm: '#A8A194', no: 0.7, po: 0.92 }],
+  paper:  [{ bg: '#F3EEE5', ink: '#1D2230', sub: '#6C6862', ol: '#BDB6AB', ow: 0.9, nm: '#9A9388', no: 0.9 },
+           { bg: '#1A1C22', ink: '#E7E3DB', sub: '#8D8984', ol: '#464953', ow: 0.9, nm: '#6F6E74', no: 0.9, po: 0.92 }],
+  mosaic: [{ bg: '#EEE9E0', ink: '#342D26', sub: '#786E64', ol: '#A0968A', ow: 0.9, nm: '#8E8478', no: 0.9, grout: '#DED7CB' },
+           { bg: '#201D1A', ink: '#E8E1D5', sub: '#958B7F', ol: '#4F4943', ow: 0.9, nm: '#7F766C', no: 0.9, po: 0.92, grout: '#2C2824' }],
+  ink:    [{ bg: '#F3EEE4', ink: '#1A1A1A', sub: '#79736B', ol: '#ABA499', ow: 0.8, nm: '#9C958B', no: 0.9 },
+           { bg: '#232120', ink: '#E7E2D9', sub: '#8D877F', ol: '#4D4A46', ow: 0.8, nm: '#7F7A73', no: 0.9, po: 0.95 }]
+};
+function normStyle(v) { v = String(v || '').toLowerCase(); v = STYLE_ALIAS[v] || v; return (STYLES[v] || v === 'daily') ? v : null; }
+function normPal(v) { v = String(v || '').toLowerCase(); return PALETTES[v] ? v : null; }
+
+// What to paint with: chosen on the clock (kept on the device), unless the address says otherwise.
+var LOOK = { style: 'oil', pal: null };
+(function () {
+  var saved = null;
+  try { saved = JSON.parse(win.localStorage.getItem('tbn-look') || 'null'); } catch (e) {}
+  if (saved) { if (normStyle(saved.style)) LOOK.style = normStyle(saved.style); LOOK.pal = normPal(saved.pal); }
+  if (normStyle(Q.style)) { LOOK.style = normStyle(Q.style); if (!Q.palette) LOOK.pal = null; }
+  if (normPal(Q.palette)) LOOK.pal = normPal(Q.palette);
+})();
+function lookFor(now) {
+  var s = LOOK.style === 'daily' ? STYLE_ORDER[dayNumber(now) % STYLE_ORDER.length] : LOOK.style;
+  return { style: s, pal: LOOK.pal || STYLES[s].pal };
+}
 
 /* ---------------------------------------------------------------------------------------------
    THE RINGS. Three rings of hand-drawn fields, like a paint-by-number. Every field has a number,
@@ -142,31 +233,36 @@ function ms() { return win.performance && performance.now ? performance.now() : 
      minutes  middle    12 fields, one for every five minutes. Painted over the hour.
      seconds  inside    12 fields, one for every five seconds. Painted over the minute.
    When a ring is full, its paint washes off and a new ring is drawn, with new fields and numbers.
-   Each one is drawn from the time it belongs to, so the same minute always gets the same painting.
+   Each one is drawn from the time it belongs to, so the same minute always gets the same painting,
+   and changing the style repaints the same fields in another medium.
    All sizes are in a 400 x 400 box.
    --------------------------------------------------------------------------------------------- */
 var K = 12;                          // fields around each ring
-var STEPS = 64;                      // every stroke is laid down in 64 small steps, the same way whether live or catching up
-var DT = 0.03;                       // length of one bristle dab, as a share of the stroke
+var STEPS = 64;                      // every mark is laid down in up to 64 small steps, the same way whether live or catching up
 var BRISTLE = 1.4;                   // width of one bristle
-var NUM = { 1: [259, 46, 35], 2: [255, 40, 52], 3: [252, 50, 70], 4: [36, 74, 57], 5: [42, 58, 86] }; // paint per number: hue, saturation, lightness
-var SHADOW = 'rgba(38,22,78,0.3)', NOSHADOW = 'rgba(0,0,0,0)';
+var SHADOW = 'rgba(30,24,40,0.2)', NOSHADOW = 'rgba(0,0,0,0)';
+var SERIF = "'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Noto Serif','Droid Serif',serif";
 
 // Two layers of paint. The seconds ring has a small layer of its own, because it changes all the time
-// and a small layer is cheap to update. Each layer has a twin that the old paint is moved to when it washes off.
-var SLOW = { el: $('slow'), wash: $('slowWash'), ctx: null, half: 200, k: 1, fade: 2.6, gen: 0 };
-var FAST = { el: $('fast'), wash: $('fastWash'), ctx: null, half: 113, k: 1, fade: 1.1, gen: 0 };
+// and a small layer is cheap to update. Each layer has a wet twin (the gloss of fresh paint, redrawn as it dries)
+// and a wash twin that the old paint is moved to when it washes off.
+var SLOW = { el: $('slow'), wet: $('slowWet'), wash: $('slowWash'), ctx: null, wctx: null, half: 200, k: 1,
+             sweepMs: 2800, wetEvery: 1500, wetAt: 0, gen: 0, sweep: null };
+var FAST = { el: $('fast'), wet: $('fastWet'), wash: $('fastWash'), ctx: null, wctx: null, half: 113, k: 1,
+             sweepMs: 1500, wetEvery: 80, wetAt: 0, gen: 0, sweep: null };
 
 var RINGS = [
-  { name: 'hours',   ri: 150, ro: 194, split: 0.6,  cv: SLOW, lines: $('lines0'), salt: 0x51ed27, period: 'half',
-    rate: 1 / 3,   gap: 20 / 43200, back: 300 / 43200 },
-  { name: 'minutes', ri: 113, ro: 146, split: 0.35, cv: SLOW, lines: $('lines1'), salt: 0x2b7e15, period: 'hour',
-    rate: 1 / 2.5, gap: 3 / 3600,   back: 60 / 3600 },
-  { name: 'seconds', ri: 87,  ro: 109, split: 0,    cv: FAST, lines: $('lines2'), salt: 0x7f4a7c, period: 'minute',
-    rate: 1,       gap: 0.5 / 60,   back: 1.5 / 60 }
+  { name: 'hours',   ri: 150, ro: 194, split: 0.6,  cv: SLOW, lines: $('lines0'), salt: 0x51ed27, period: 'half', secs: 43200,
+    rate: 1 / 3,   gap: 20 / 43200, back: 300 / 43200, dry: 900, bs: 1.15, sw: 0.78, tile: 6.6 },
+  { name: 'minutes', ri: 113, ro: 146, split: 0.35, cv: SLOW, lines: $('lines1'), salt: 0x2b7e15, period: 'hour', secs: 3600,
+    rate: 1 / 2.5, gap: 3 / 3600,   back: 60 / 3600,  dry: 100, bs: 1,    sw: 0.55, tile: 5.8 },
+  { name: 'seconds', ri: 87,  ro: 109, split: 0,    cv: FAST, lines: $('lines2'), salt: 0x7f4a7c, period: 'minute', secs: 60,
+    rate: 1,       gap: 0.5 / 60,   back: 1.5 / 60,  dry: 9,   bs: 0.85, sw: 0.3,  tile: 4.8 }
 ];
 // rate: how fast a ring catches up when it is behind (rings per second); gap: how far behind before it catches up
 // with a flourish; back: how far the clock may go back before the ring is painted over again.
+// dry: seconds until fresh paint has dried. bs: brush size. sw: how often a field is painted in long sweeps
+// along the ring rather than short strokes across it. tile: size of a mosaic tile.
 
 // Which ring-cycle the time is in (key), and how far through it (p, 0 to 1).
 function when(R, d) {
@@ -196,41 +292,62 @@ function seedOf(key, salt) {
   return (s ^ (s >>> 16)) | 0;
 }
 function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
-function hsl(h, s, l) { l = l < 3 ? 3 : l > 97 ? 97 : l; return 'hsl(' + h + ',' + s + '%,' + (Math.round(l * 10) / 10) + '%)'; }
-
-// The paint follows the light of the day: deep violets at night, more lavender, amber and cream around midday.
-function weightsFor(hour) {
-  var day = Math.max(0, Math.cos((hour + 0.5 - 13) / 24 * 2 * Math.PI));
-  return [[1, 2 + 2 * (1 - day)], [2, 4], [3, 2.5 + 1.5 * day], [4, 0.8 + day], [5, 0.5 + 0.8 * day]];
+function hsl(h, s, l) {
+  l = l < 3 ? 3 : l > 97 ? 97 : l; s = s < 0 ? 0 : s > 100 ? 100 : s;
+  return 'hsl(' + Math.round(h) + ',' + Math.round(s) + '%,' + (Math.round(l * 10) / 10) + '%)';
 }
 
-function makeRing(R, seed, weightsAt) {
-  var rnd = rng(seed), k, ws = [], tot = 0, wd = R.ro - R.ri;
+// The paint follows the light of the day: darker paints at night, lighter and warmer ones around midday.
+function weightsFor(hour, pal) {
+  var day = Math.max(0, Math.cos((hour + 0.5 - 13) / 24 * 2 * Math.PI)), n = 1 - day, mul = PALETTES[pal].w;
+  var w = [1.6 + 0.6 * n, 2.6 + 0.8 * n, 2.2 + 0.8 * day, 1.4 + 0.9 * day, 1.0 + 1.2 * day], out = [];
+  for (var i = 0; i < 5; i++) out.push([i + 1, w[i] * (mul ? mul[i] : 1)]);
+  return out;
+}
+
+// The fields of a ring. The ring's own dice decide the shapes; the colours have dice of their own, and so does
+// each field's brushwork, so a different style or palette never changes the shapes.
+function makeRing(R, seed, weightsAt, look) {
+  var rnd = rng(seed), cr = rng(seed ^ 0x5bd1e995), k, ws = [], tot = 0, wd = R.ro - R.ri;
   for (k = 0; k < K; k++) { var w = 0.84 + rnd() * 0.32; ws.push(w); tot += w; }
   var B = [], acc = 0;
   for (k = 0; k < K; k++) { B.push({ th: -Math.PI / 2 + acc / tot * 2 * Math.PI, d1: (rnd() - 0.5) * 0.13, d2: (rnd() - 0.5) * 0.13, bow: (rnd() - 0.5) * 0.06 }); acc += ws[k]; }
   B[0].d1 *= 0.3; B[0].d2 *= 0.3; B[0].bow *= 0.3;                     // twelve o'clock stays near the top
   B.push({ th: B[0].th + 2 * Math.PI, d1: B[0].d1, d2: B[0].d2, bow: B[0].bow });
 
-  var ring = { fields: [], lo: 0, key: 0 }, st = { last: 0, sid: 0, seed: seed };
+  var ring = { fields: [], lo: 0, key: 0, look: look }, st = { last: 0, fid: 0, mid: 0, seed: seed };
   for (k = 0; k < K; k++) {
     var A = B[k], C = B[k + 1], split = rnd() < R.split, rs = R.ri + wd * (0.39 + rnd() * 0.24), sl = (rnd() - 0.5) * 11 * wd / 54;
     var s0 = (A.th + Math.PI / 2) / (2 * Math.PI), s1 = (C.th + Math.PI / 2) / (2 * Math.PI), span = s1 - s0;
     var inner = { rs: R.ri, sl: 0 }, outer = { rs: R.ro, sl: 0 }, mid = { rs: rs, sl: sl }, wts = weightsAt(k);
     if (split) {
-      ring.fields.push(makeField(R, rnd, A, C, inner, mid, Math.max(0, s0 - 0.1 * span), s0 + 0.58 * span, wts, st));
-      ring.fields.push(makeField(R, rnd, A, C, mid, outer, s0 + 0.42 * span, s1, wts, st));
+      ring.fields.push(makeField(R, cr, A, C, inner, mid, Math.max(0, s0 - 0.1 * span), s0 + 0.58 * span, wts, st, look));
+      ring.fields.push(makeField(R, cr, A, C, mid, outer, s0 + 0.42 * span, s1, wts, st, look));
     } else {
-      ring.fields.push(makeField(R, rnd, A, C, inner, outer, Math.max(0, s0 - 0.1 * span), s1, wts, st));
+      ring.fields.push(makeField(R, cr, A, C, inner, outer, Math.max(0, s0 - 0.1 * span), s1, wts, st, look));
     }
   }
   return ring;
 }
 function bAng(R, b, r) { var u = (r - R.ri) / (R.ro - R.ri); return b.th + b.d1 + (b.d2 - b.d1) * u + b.bow * Math.sin(Math.PI * u); }
 function rad(f, u) { return f.rs + f.sl * (u - 0.5); }
-function makeField(R, rnd, A, C, ra, rb, w0, w1, weights, st) {
+
+// How far the paint strays over the line (positive) or falls short of it (negative), along one edge.
+function knots(B, n, out, inn) {
+  var k = [], i, v;
+  for (i = 0; i < n; i++) { v = B(); k.push(v < 0.16 ? -inn * (0.4 + 0.6 * B()) : v > 0.78 ? out * (0.45 + 0.55 * B()) : out * 0.22 * B()); }
+  return k;
+}
+function knot(k, x) {
+  var p = x * (k.length - 1), i = Math.floor(p), t = p - i;
+  if (i >= k.length - 1) return k[k.length - 1];
+  t = (1 - Math.cos(t * Math.PI)) / 2;
+  return k[i] + (k[i + 1] - k[i]) * t;
+}
+
+function makeField(R, cr, A, C, ra, rb, w0, w1, weights, st, look) {
   function at(u, r) { return bAng(R, A, r) + (bAng(R, C, r) - bAng(R, A, r)) * u; }
-  var pts = [], q, u, r, i, wsum = 0;
+  var pts = [], q, u, r, i, wsum = 0, e;
   for (q = 0; q <= 8; q++) { u = q / 8; r = rad(ra, u); pts.push([at(u, r), r]); }
   for (q = 1; q <= 3; q++) { r = rad(ra, 1) + (rad(rb, 1) - rad(ra, 1)) * q / 4; pts.push([bAng(R, C, r), r]); }
   for (q = 8; q >= 0; q--) { u = q / 8; r = rad(rb, u); pts.push([at(u, r), r]); }
@@ -239,86 +356,414 @@ function makeField(R, rnd, A, C, ra, rb, w0, w1, weights, st) {
   for (i = 0; i < weights.length; i++) wsum += weights[i][1];
   var c = weights[0][0], tries = 0;
   do {
-    var x = rnd() * wsum; c = weights[weights.length - 1][0];
+    var x = cr() * wsum; c = weights[weights.length - 1][0];
     for (i = 0; i < weights.length; i++) { if ((x -= weights[i][1]) <= 0) { c = weights[i][0]; break; } }
   } while (c === st.last && ++tries < 12);
   st.last = c;
-  var a0 = Infinity, a1 = -Infinity, r0 = Infinity, r1 = -Infinity;
-  for (i = 0; i < pts.length; i++) {
-    if (pts[i][0] < a0) a0 = pts[i][0]; if (pts[i][0] > a1) a1 = pts[i][0];
-    if (pts[i][1] < r0) r0 = pts[i][1]; if (pts[i][1] > r1) r1 = pts[i][1];
+  var B = rng(imul(st.seed ^ (st.fid + 1), 0x2C1B3C6D) ^ c);       // this field's brushwork
+  st.fid++;
+
+  // Where the paint actually goes: the printed shape, with a hand-painted edge. At the ring's own edges it may
+  // stray only a little, so the wash (which clears exactly the ring) takes all of it.
+  var sty = STYLES[look.style], wo = sty.wob[0], wi = sty.wob[1], cp = [], NQ = 14, NE = 5;
+  var inEdge = ra.rs === R.ri && !ra.sl, outEdge = rb.rs === R.ro && !rb.sl;
+  var kI = knots(B, sty.kn, wo, wi), kC = knots(B, 3, wo, wi), kO = knots(B, sty.kn, wo, wi), kA = knots(B, 3, wo, wi);
+  for (q = 0; q <= NQ; q++) { u = q / NQ; r = rad(ra, u); e = knot(kI, u); if (inEdge && e > 1.2) e = 1.2; cp.push([at(u, r), r - e]); }
+  for (q = 1; q < NE; q++) { r = rad(ra, 1) + (rad(rb, 1) - rad(ra, 1)) * q / NE; e = knot(kC, q / NE); cp.push([bAng(R, C, r) + e / r, r]); }
+  for (q = NQ; q >= 0; q--) { u = q / NQ; r = rad(rb, u); e = knot(kO, u); if (outEdge && e > 1.2) e = 1.2; cp.push([at(u, r), r + e]); }
+  for (q = NE - 1; q >= 1; q--) { r = rad(ra, 0) + (rad(rb, 0) - rad(ra, 0)) * q / NE; e = knot(kA, q / NE); cp.push([bAng(R, A, r) - e / r, r]); }
+  var fx = [], fy = [], a0 = Infinity, a1 = -Infinity, r0 = Infinity, r1 = -Infinity;
+  for (i = 0; i < cp.length; i++) {
+    fx.push(200 + cp[i][1] * Math.cos(cp[i][0])); fy.push(200 + cp[i][1] * Math.sin(cp[i][0]));
+    if (cp[i][0] < a0) a0 = cp[i][0]; if (cp[i][0] > a1) a1 = cp[i][0];
+    if (cp[i][1] < r0) r0 = cp[i][1]; if (cp[i][1] > r1) r1 = cp[i][1];
   }
-  // the brush work has its own dice, so the look of the strokes can be tuned without changing the ring.
-  // Narrow rings get a narrower brush.
-  var B2 = rng(imul(st.seed ^ (st.sid + 1), 0x2C1B3C6D) ^ c), fw = Math.max(0.55, Math.min(1, (R.ro - R.ri) / 54));
-  var col = NUM[c], strokes = [], w = (11 + B2() * 4) * fw, pad = (a1 - a0) * 0.32 + 0.05, up = rnd() < 0.5;
-  for (r = r0 + w * 0.3; r < r1 - w * 0.1; r += w * 0.58) {
-    var n = Math.max(7, Math.round(w / BRISTLE)), tone = (B2() - 0.5) * 14, br = [];
-    for (var b = 0; b < n; b++) {
-      br.push({ o: (b / (n - 1) - 0.5) * w, h: col[0], s: col[1], l: col[2] + (B2() < 0.4 ? tone : 0) + (B2() - 0.5) * 7 + (b === 0 ? 7 : b === n - 1 ? -7 : 0),
-                t0: B2() * 0.08, t1: 0.92 + B2() * 0.08, ph: B2() * 6.3, lw: w / n * (1.1 + B2() * 0.5) });
-    }
-    var s = { id: st.sid++, a0: a0 - pad, a1: a1 + pad, r: r + (B2() - 0.5) * 1.5 * fw, w: w, tilt: (B2() - 0.5) * 3 * fw, br: br, k: 0 };
-    s.col = hsl(col[0], col[1], col[2]);
-    strokes.push(s);
-  }
-  if (up) strokes.reverse();
   var mr = (rad(ra, 0.5) + rad(rb, 0.5)) / 2, band = rad(rb, 0.5) - rad(ra, 0.5);
-  return { pts: pts, c: c, am: at(0.5, mr), rm: mr, fs: Math.min(14, Math.max(9.5, band * 0.55)), strokes: strokes, w0: w0, w1: w1, sx: null, sy: null };
+  var f = { pts: pts, fx: fx, fy: fy, a0: a0, a1: a1, r0: r0, r1: r1, c: c, am: at(0.5, mr), rm: mr,
+            fs: Math.min(14, Math.max(9.5, band * 0.55)), w0: w0, w1: w1, sx: null, sy: null, marks: null, nm: 0,
+            outEdge: outEdge, cEnd: bAng(R, C, R.ro - 7.5) };
+  makeMarks(R, f, B, look, st);
+  return f;
+}
+
+function pointIn(f, x, y) {
+  var X = f.fx, Y = f.fy, n = X.length, inside = false;
+  for (var i = 0, j = n - 1; i < n; j = i++) {
+    if ((Y[i] > y) !== (Y[j] > y) && x < (X[j] - X[i]) * (y - Y[i]) / (Y[j] - Y[i]) + X[i]) inside = !inside;
+  }
+  return inside;
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE BRUSH. One stroke is a body of paint with a soft shadow for thickness, then bristle streaks
-   in shifting shades. It presses down in the middle and lifts at both ends, where the bristles skip
-   like a brush running dry. (The same brush as the timer in the room slides.)
+   MARKS. Each style fills a field with marks: brush strokes, washes, crayon scribbles, a cut piece of
+   paper, tiles. A field's marks are laid down one after another over the time the field stands for,
+   each in small steps; finishing touches (a dried edge, a shadow, a seal) come when the field is full.
    --------------------------------------------------------------------------------------------- */
-var CUR = SLOW, PX = 0, PY = 0, drawn = 0;     // CUR: the paint layer being painted on
-function press(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return 0.6 + 0.4 * Math.sin(Math.PI * t); }
-function pt(s, t, off, ph) {
-  var ang = s.a0 + (s.a1 - s.a0) * t, rr = s.r + off * press(t) + s.tilt * (t - 0.5) + (ph === null ? 0 : Math.sin(t * 7 + ph) * 0.7);
-  PX = (CUR.half + rr * Math.cos(ang)) * CUR.k; PY = (CUR.half + rr * Math.sin(ang)) * CUR.k;
-}
-function strokeSeg(c, s, ta, tb) {
-  var k = CUR.k, u0 = Math.max(ta - 0.03, 0.14), v0 = Math.min(tb, 0.86), q;
-  if (v0 > u0) {
-    c.lineCap = 'butt'; c.shadowColor = SHADOW; c.shadowBlur = 1.8 * k; c.shadowOffsetX = 0; c.shadowOffsetY = k;
-    c.strokeStyle = s.col; c.lineWidth = s.w * 0.8 * k; c.beginPath();
-    for (q = 0; q <= 3; q++) { pt(s, u0 + (v0 - u0) * q / 3, 0, null); if (q) c.lineTo(PX, PY); else c.moveTo(PX, PY); }
-    c.stroke();
-    c.shadowColor = NOSHADOW; c.shadowBlur = 0; c.shadowOffsetY = 0;
-  }
-  c.lineCap = 'round';
-  for (var bi = 0; bi < s.br.length; bi++) {
-    var b = s.br[bi], u = Math.max(ta - 0.03, b.t0), v = Math.min(tb, b.t1);
-    if (v <= u) continue;
-    for (var j = Math.floor(u / DT); j * DT < v; j++) {
-      var x0 = Math.max(u, j * DT), x1 = Math.min(v, (j + 1) * DT);
-      if (x1 <= x0) continue;
-      var tm = (j + 0.5) * DT, edge = Math.min(tm - b.t0, b.t1 - tm), dry = edge < 0.1 ? 0.45 : edge < 0.2 ? 0.15 : 0.03;
-      if (hash(s.id, bi, j) < dry) continue;
-      c.strokeStyle = hsl(b.h, b.s, b.l + (hash(s.id + 7, bi, j) - 0.5) * 10);
-      c.lineWidth = b.lw * press(tm) * k;
-      c.beginPath(); pt(s, x0, b.o, b.ph); c.moveTo(PX, PY); pt(s, x1, b.o, b.ph); c.lineTo(PX, PY); c.stroke();
+var M_BRUSH = 1, M_WASH = 2, M_SCRIBBLE = 3, M_PIECE = 4, M_SHADE = 5, M_TILE = 6, M_FINISH = 7;
+var GEN = { oil: genOil, water: genWater, crayon: genCrayon, paper: genPaper, mosaic: genMosaic, ink: genInk };
+
+function makeMarks(R, f, B, look, st) {
+  var sty = STYLES[look.style], col = PALETTES[look.pal].p[f.c - 1], ms = [], fin = [], i;
+  var tg = f.am + Math.PI / 2;                                    // the way round the ring, clockwise
+  var fw = Math.max(0.55, Math.min(1, (R.ro - R.ri) / 54)) * R.bs;   // narrow rings get a narrower brush
+  GEN[look.style](R, f, B, col, ms, fin, fw, tg, st, look);
+  var seal = sty.seal && R.name === 'hours' && f.outEdge;
+  if (sty.rim || sty.ghost || sty.gran || seal) {
+    var m = { kind: M_FINISH, k: 0, n: 1, rim: sty.rim, ghost: sty.ghost, rc: hsl(col[0], col[1] + 8, col[2] - 22), gx: [], gy: [], gr: [], seal: null };
+    if (sty.gran) {                                             // pigment settling in the paper
+      var want = Math.round((f.a1 - f.a0) * f.rm * (f.r1 - f.r0) / 16);
+      for (i = 0; i < want * 3 && m.gx.length < want; i++) {
+        var ga = f.a0 + B() * (f.a1 - f.a0), gr = f.r0 + B() * (f.r1 - f.r0), gx = 200 + gr * Math.cos(ga), gy = 200 + gr * Math.sin(ga);
+        if (pointIn(f, gx, gy)) { m.gx.push(gx); m.gy.push(gy); m.gr.push(0.18 + B() * 0.3); }
+      }
     }
+    if (seal) {                                                 // a red seal at the end of each hour
+      var sr = R.ro - 7.5, sa = f.cEnd - 6.5 / sr, s = { x: 200 + sr * Math.cos(sa), y: 200 + sr * Math.sin(sa),
+        rot: sa + Math.PI / 2 + (B() - 0.5) * 0.14, s: 6.4, col: hsl(6, 72, 47), dx: [], dy: [], dr: [] };
+      for (i = 0; i < 7; i++) { s.dx.push((B() - 0.5) * 1.8); s.dy.push((B() - 0.5) * 1.8); s.dr.push(0.2 + B() * 0.45); }
+      m.seal = s;
+    }
+    fin.push(m);
+  }
+  f.nm = ms.length;
+  f.marks = ms.concat(fin);
+}
+
+// Parallel lines that cover a field: at angle ang, a width w apart (gap), each running a little past the edge (ext).
+function cover(f, ang, w, gap, ext) {
+  var dx = Math.cos(ang), dy = Math.sin(ang), nx = -dy, ny = dx, X = f.fx, Y = f.fy, N = X.length, i, j, lo = 1e9, hi = -1e9, out = [];
+  for (i = 0; i < N; i++) { var v = X[i] * nx + Y[i] * ny; if (v < lo) lo = v; if (v > hi) hi = v; }
+  for (var n0 = lo + w * 0.22; n0 < hi + w * 0.3; n0 += gap) {
+    var s0 = 1e9, s1 = -1e9;
+    for (var o = -0.5; o <= 0.5; o += 0.5) {
+      var nn = n0 + o * w;
+      for (i = 0; i < N; i++) {
+        j = (i + 1) % N;
+        var a = X[i] * nx + Y[i] * ny - nn, b = X[j] * nx + Y[j] * ny - nn;
+        if ((a <= 0 && b > 0) || (a > 0 && b <= 0)) {
+          var t = a / (a - b), s = (X[i] + (X[j] - X[i]) * t) * dx + (Y[i] + (Y[j] - Y[i]) * t) * dy;
+          if (s < s0) s0 = s; if (s > s1) s1 = s;
+        }
+      }
+    }
+    if (s1 > s0) out.push({ x0: dx * (s0 - ext) + nx * n0, y0: dy * (s0 - ext) + ny * n0, x1: dx * (s1 + ext) + nx * n0, y1: dy * (s1 + ext) + ny * n0, nx: nx, ny: ny });
+  }
+  return out;
+}
+// Put the lines in the order they are painted, so the field fills clockwise (or, for long sweeps, from either side).
+function order(L, tg, sweep, B) {
+  if (L.length && (sweep ? B() < 0.5 : L[0].nx * Math.cos(tg) + L[0].ny * Math.sin(tg) < 0)) L.reverse();
+  return L;
+}
+function flip(l) { var t = l.x0; l.x0 = l.x1; l.x1 = t; t = l.y0; l.y0 = l.y1; l.y1 = t; }
+function clockwise(l, tg) { if ((l.x1 - l.x0) * Math.cos(tg) + (l.y1 - l.y0) * Math.sin(tg) < 0) flip(l); }
+
+// OIL. Long sweeps along the ring or short strokes across it, a fresh load of paint for each stroke,
+// running dry towards its end. A body of paint with a soft shadow for thickness, then bristles on top.
+var OIL_BRUSH = { taper: 0.6, load: [0.3, 0.55], dryk: 0.5, body: 1, cap: 'round', vary: 6, streak: 0, dab: 2.6, edgy: 1 };
+// ink hairs run long and stop one by one as the ink runs out, leaving white streaks at the end of the stroke
+var INK_BRUSH = { taper: 0.3, load: [0.25, 0.45], dryk: 0.12, body: 0, cap: 'round', vary: 3, streak: 0.62, dab: 4, edgy: 0.25 };
+function genOil(R, f, B, col, ms, fin, fw, tg, st) {
+  var w = (11 + B() * 4) * fw, sweep = B() < R.sw, alt = B() < 0.5;
+  var ang = sweep ? tg + (B() - 0.5) * 0.5 : tg + (B() < 0.5 ? -1 : 1) * (0.55 + B() * 0.75);
+  var L = order(cover(f, ang, w, w * 0.58, w * 0.35), tg, sweep, B);
+  for (var i = 0; i < L.length; i++) {
+    if (sweep) { clockwise(L[i], tg); if (B() < 0.25) flip(L[i]); }
+    else if ((i % 2 === 1) !== alt) flip(L[i]);            // back and forth
+    ms.push(brush(B, L[i], w, col, st, OIL_BRUSH));
+  }
+}
+// INK. Fewer, broader strokes, all one way, pressing down in the middle and running dry into streaks.
+function genInk(R, f, B, col, ms, fin, fw, tg, st) {
+  var w = (14 + B() * 6) * fw, sweep = B() < Math.min(0.92, R.sw + 0.15);
+  var ang = sweep ? tg + (B() - 0.5) * 0.4 : tg + (B() < 0.5 ? -1 : 1) * (0.5 + B() * 0.6);
+  var L = order(cover(f, ang, w, w * 0.64, w * 0.4), tg, sweep, B);
+  for (var i = 0; i < L.length; i++) { clockwise(L[i], tg); ms.push(brush(B, L[i], w, col, st, INK_BRUSH)); }
+}
+function brush(B, l, w, col, st, o) {
+  var len = Math.sqrt((l.x1 - l.x0) * (l.x1 - l.x0) + (l.y1 - l.y0) * (l.y1 - l.y0)) || 1;
+  var n = Math.max(6, Math.round(w / BRISTLE)), tone = (B() - 0.5) * 12, br = [];
+  var nx = -(l.y1 - l.y0) / len, ny = (l.x1 - l.x0) / len, away = nx * 0.6 + ny * 0.8 > 0 ? 0.9 : -0.9;   // the side away from the light
+  for (var b = 0; b < n; b++) {
+    var t1 = o.streak ? 1 - B() * B() * o.streak : 0.92 + B() * 0.08;
+    br.push({ o: (b / (n - 1) - 0.5) * w, l: col[2] + (B() < 0.4 ? tone : 0) + (B() - 0.5) * o.vary + (b === 0 ? 6 : b === n - 1 ? -6 : 0),
+              t0: B() * (o.streak ? 0.03 : 0.08), t1: t1, ph: B() * 6.3, lw: w / n * (1.1 + B() * 0.5), amp: 1 + B() * 3, fq: 2 + B() * 5 });
+  }
+  return { kind: M_BRUSH, k: 0, n: STEPS, id: st.mid++, x0: l.x0, y0: l.y0, x1: l.x1, y1: l.y1,
+           nx: nx, ny: ny, sx: nx * away, sy: ny * away, lap: Math.min(0.02, 0.4 / len),
+           bow: (B() - 0.5) * Math.min(len * 0.08, w * 0.6), w: w, br: br,
+           h: col[0], s: col[1], l: col[2], col: hsl(col[0], col[1], col[2]), drift: (B() - 0.5) * 8,
+           load: o.load[0] + B() * (o.load[1] - o.load[0]), nd: Math.max(8, Math.min(64, Math.round(len / o.dab))),
+           taper: o.taper, dryk: o.dryk, body: o.body, cap: o.cap, edgy: o.edgy };
+}
+
+// WATERCOLOUR. Broad, see-through washes that darken where they overlap, a second glaze across the first
+// here and there, the colour shifting a little from stroke to stroke, as it does wet in wet.
+function genWater(R, f, B, col, ms, fin, fw, tg, st) {
+  var w = (17 + B() * 7) * fw, sweep = B() < R.sw + 0.1, alt = B() < 0.5, i;
+  var ang = sweep ? tg + (B() - 0.5) * 0.5 : tg + (B() < 0.5 ? -1 : 1) * (0.5 + B() * 0.7);
+  var L = order(cover(f, ang, w, w * 0.62, w * 0.2), tg, sweep, B);
+  for (i = 0; i < L.length; i++) {
+    if (sweep) clockwise(L[i], tg); else if ((i % 2 === 1) !== alt) flip(L[i]);
+    ms.push(wash(B, L[i], w, col, st, 0.1));
+  }
+  var ang2 = ang + (B() < 0.5 ? -1 : 1) * (0.6 + B() * 0.6), w2 = w * 0.8, L2 = order(cover(f, ang2, w2, w2 * 0.95, 0), tg, false, B);
+  for (i = 0; i < L2.length; i++) if (B() < 0.5) ms.push(wash(B, L2[i], w2, col, st, 0.075));
+}
+function wash(B, l, w, col, st, a) {
+  var len = Math.sqrt((l.x1 - l.x0) * (l.x1 - l.x0) + (l.y1 - l.y0) * (l.y1 - l.y0)) || 1;
+  return { kind: M_WASH, k: 0, n: STEPS, id: st.mid++, x0: l.x0, y0: l.y0, x1: l.x1, y1: l.y1,
+           nx: -(l.y1 - l.y0) / len, ny: (l.x1 - l.x0) / len, bow: (B() - 0.5) * Math.min(len * 0.06, w * 0.4), w: w, taper: 0,
+           h: col[0] + (B() - 0.5) * 10, s: col[1] + (B() - 0.5) * 8, l: col[2] + (B() - 0.5) * 6, a: a,
+           nd: Math.max(6, Math.ceil(len / (w * 0.2))) };
+}
+
+// CRAYON. A firmer line round the edge first, then diagonal scribbles back and forth, then a lighter pass
+// the other way. The wax skips over the paper's tooth, the same specks every time, as on real paper.
+function genCrayon(R, f, B, col, ms, fin, fw, tg, st) {
+  var sc = Math.max(0.75, fw), lw = 2.1 * sc, gap = 2.3 * sc, i;
+  var px = f.fx.slice(0), py = f.fy.slice(0); px.push(f.fx[0]); py.push(f.fy[0]);
+  ms.push(scribble(px, py, lw * 1.25, [col[0], col[1], col[2] - 9], 0.92, 0.1, st));
+  var ang = tg + (B() < 0.5 ? -1 : 1) * (0.5 + B() * 0.55);
+  zigzags(order(cover(f, ang, lw, gap, 1.2), tg, false, B), 6, lw, col, 0.88, 0.2, ms, st);
+  var ang2 = ang + (B() < 0.5 ? -1 : 1) * (1.0 + B() * 0.4), L2 = order(cover(f, ang2, lw, gap * 1.5, 1), tg, false, B), keep = [];
+  for (i = 0; i < L2.length; i++) if (B() < 0.7) keep.push(L2[i]);
+  zigzags(keep, 5, lw * 0.9, [col[0] + (B() - 0.5) * 12, col[1], col[2] + 4], 0.5, 0.26, ms, st);
+}
+function zigzags(L, G, lw, col, a, tooth, ms, st) {
+  for (var i = 0; i < L.length; i += G) {
+    var px = [], py = [];
+    for (var g = i; g < Math.min(L.length, i + G); g++) {
+      if ((g - i) % 2 === 0) { px.push(L[g].x0, L[g].x1); py.push(L[g].y0, L[g].y1); }
+      else { px.push(L[g].x1, L[g].x0); py.push(L[g].y1, L[g].y0); }
+    }
+    ms.push(scribble(px, py, lw, col, a, tooth, st));
+  }
+}
+function scribble(px, py, lw, col, a, tooth, st) {
+  var cum = [0];
+  for (var i = 1; i < px.length; i++) cum.push(cum[i - 1] + Math.sqrt((px[i] - px[i - 1]) * (px[i] - px[i - 1]) + (py[i] - py[i - 1]) * (py[i] - py[i - 1])));
+  var tot = cum[cum.length - 1] || 1;
+  return { kind: M_SCRIBBLE, k: 0, n: STEPS, id: st.mid++, px: px, py: py, cum: cum, tot: tot, dl: 1.6, nd: Math.max(1, Math.ceil(tot / 1.6)),
+           lw: lw, h: col[0], s: col[1], l: col[2], a: a, tooth: tooth };
+}
+
+// CUT PAPER. One flat piece per field, laid down clockwise; when it is in place it casts a soft shadow.
+function genPaper(R, f, B, col, ms, fin) {
+  var c = hsl(col[0], col[1], col[2] + (B() - 0.5) * 3);
+  ms.push({ kind: M_PIECE, k: 0, n: STEPS, a0: f.a0, a1: f.a1, col: c });
+  fin.push({ kind: M_SHADE, k: 0, n: 1, clip: 2, col: c });
+}
+
+// MOSAIC. Tiles set one at a time in rows that follow the ring, each a little different, with grout between.
+function genMosaic(R, f, B, col, ms, fin, fw, tg, st, look) {
+  var nr = Math.max(2, Math.round((R.ro - R.ri) / R.tile)), th = (R.ro - R.ri) / nr, tiles = [], q, i;
+  var grout = THEMES[look.style][night ? 1 : 0].grout;
+  for (q = 0; q < nr; q++) {
+    var rA = R.ri + q * th, rB = rA + th;
+    if (rB < f.r0 + 0.2 || rA > f.r1 - 0.2) continue;
+    var da = th * 1.08 / ((rA + rB) / 2), a = f.a0 - B() * da;
+    while (a < f.a1) {
+      var a2 = a + da * (0.72 + B() * 0.56), t = makeTile(B, f, a, a2, rA, rB, col, grout);
+      if (t) tiles.push(t);
+      a = a2;
+    }
+  }
+  tiles.sort(function (x, y) { return x.am - y.am; });
+  for (i = 0; i < tiles.length; i++) ms.push(tiles[i]);
+}
+function makeTile(B, f, a, a2, rA, rB, col, grout) {
+  var A = [a, a2, a2, a], Rr = [rA, rA, rB, rB], gx = [], gy = [], tx = [], ty = [], i, mx = 0, my = 0, inside = 0, best = -9, glint = 0;
+  for (i = 0; i < 4; i++) {
+    gx.push(200 + Rr[i] * Math.cos(A[i])); gy.push(200 + Rr[i] * Math.sin(A[i]));
+    mx += gx[i] / 4; my += gy[i] / 4;
+    if (pointIn(f, gx[i], gy[i])) inside++;
+  }
+  if (!inside && !pointIn(f, mx, my)) return null;
+  for (i = 0; i < 4; i++) {
+    var vx = mx - gx[i], vy = my - gy[i], d = Math.sqrt(vx * vx + vy * vy) || 1;
+    tx.push(gx[i] + vx / d * 0.8 + (B() - 0.5) * 0.6); ty.push(gy[i] + vy / d * 0.8 + (B() - 0.5) * 0.6);
+  }
+  for (i = 0; i < 4; i++) {                                      // the edge that catches the light
+    var j = (i + 1) % 4, ex = (tx[i] + tx[j]) / 2 - mx, ey = (ty[i] + ty[j]) / 2 - my, s = (ex * -0.6 + ey * -0.8) / (Math.sqrt(ex * ex + ey * ey) || 1);
+    if (s > best) { best = s; glint = i; }
+  }
+  return { kind: M_TILE, k: 0, n: 1, gx: gx, gy: gy, tx: tx, ty: ty, glint: glint, am: (a + a2) / 2 + rA * 1e-5, grout: grout,
+           col: hsl(col[0] + (B() - 0.5) * 8, col[1] + (B() - 0.5) * 14, col[2] + (B() - 0.5) * 14) };
+}
+
+/* ---------------------------------------------------------------------------------------------
+   DRAWING THE MARKS. Positions are in the 400 box; CUR is the layer being painted on.
+   --------------------------------------------------------------------------------------------- */
+var CUR = SLOW, PX = 0, PY = 0, QX = 0, QY = 0, drawn = 0;
+function cx(x) { return (x - 200 + CUR.half) * CUR.k; }
+function cy(y) { return (y - 200 + CUR.half) * CUR.k; }
+function press(m, t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return m.taper ? m.taper + (1 - m.taper) * Math.sin(Math.PI * t) : 1; }
+function pt(m, t, off, ph) {
+  var o = off * press(m, t) + m.bow * Math.sin(Math.PI * t) + (ph === null ? 0 : Math.sin(t * 7 + ph) * 0.6);
+  PX = cx(m.x0 + (m.x1 - m.x0) * t + m.nx * o); PY = cy(m.y0 + (m.y1 - m.y0) * t + m.ny * o);
+}
+function load(m, t) { return 1 - (1 - m.load) * Math.pow(t, 1.4); }
+function bodyPath(c, m, u0, v0) {
+  c.beginPath(); pt(m, u0, 0, null); c.moveTo(PX, PY); pt(m, (u0 + v0) / 2, 0, null); c.lineTo(PX, PY); pt(m, v0, 0, null); c.lineTo(PX, PY);
+}
+function polyPath(c, f) {
+  c.beginPath(); c.moveTo(f.sx[0], f.sy[0]);
+  for (var i = 1; i < f.sx.length; i++) c.lineTo(f.sx[i], f.sy[i]);
+  c.closePath();
+}
+function clipField(c, f) { polyPath(c, f); c.clip(); }
+function clipRing(c, R) {
+  var m = CUR.half * CUR.k, R1 = (R.ro + 1.3) * CUR.k, R0 = Math.max(0, R.ri - 1.3) * CUR.k;
+  c.beginPath(); c.moveTo(m + R1, m); c.arc(m, m, R1, 0, 2 * Math.PI, false); c.moveTo(m + R0, m); c.arc(m, m, R0, 2 * Math.PI, 0, true); c.clip();
+}
+
+function drawMark(c, f, m, ta, tb) {
+  switch (m.kind) {
+    case M_BRUSH: drawBrush(c, m, ta, tb); break;
+    case M_WASH: drawWash(c, m, ta, tb); break;
+    case M_SCRIBBLE: drawScribble(c, m, ta, tb); break;
+    case M_PIECE: drawPiece(c, m, ta, tb); break;
+    case M_SHADE: drawShade(c, f, m); break;
+    case M_TILE: drawTile(c, m); break;
+    case M_FINISH: drawFinish(c, f, m); break;
   }
   drawn++;
 }
-function clipField(c, f) {
-  c.beginPath(); c.moveTo(f.sx[0], f.sy[0]);
-  for (var i = 1; i < f.sx.length; i++) c.lineTo(f.sx[i], f.sy[i]);
-  c.closePath(); c.clip();
+
+// THE BRUSH. The body is laid in a few pieces; each bristle in short dabs, each dab whole when the brush
+// reaches its end. Dabs skip where the brush runs dry: at both ends, and more and more as the paint runs out.
+function drawBrush(c, m, ta, tb) {
+  var k = CUR.k, j, bi, b;
+  if (m.body) {
+    var q0 = Math.floor(ta * 16 + 1e-9), q1 = Math.floor(tb * 16 + 1e-9);
+    if (q1 > q0) {
+      var u0 = Math.max(q0 / 16 - m.lap, 0.1), v0 = Math.min(q1 / 16, 0.9);
+      if (v0 > u0) {
+        // the thickness of the paint: a darker copy just beside it, on the side away from the light, then the paint
+        c.lineCap = 'butt'; c.lineWidth = m.w * 0.78 * k * (0.75 + 0.25 * load(m, (u0 + v0) / 2));
+        c.strokeStyle = SHADOW; c.save(); c.translate(m.sx * k, m.sy * k); bodyPath(c, m, u0, v0); c.stroke(); c.restore();
+        c.strokeStyle = m.col; bodyPath(c, m, u0, v0); c.stroke();
+      }
+    }
+  }
+  c.lineCap = m.cap;
+  var nd = m.nd;
+  for (j = Math.max(0, Math.floor(ta * nd) - 1); j < nd; j++) {
+    var e = (j + 1) / nd;
+    if (e <= ta + 1e-9) continue;
+    if (e > tb + 1e-9) break;
+    var x0 = j / nd, tm = (j + 0.5) / nd, L = load(m, tm);
+    for (bi = 0; bi < m.br.length; bi++) {
+      b = m.br[bi];
+      if (e <= b.t0 || x0 >= b.t1) continue;
+      var edge = Math.min(tm - b.t0, b.t1 - tm), dry = (edge < 0.08 ? 0.45 : edge < 0.16 ? 0.15 : 0.03) * m.edgy + (1 - L) * m.dryk;
+      if (hash(m.id, bi, j) < dry) continue;
+      c.strokeStyle = hsl(m.h, m.s, b.l + m.drift * (tm - 0.5) + b.amp * Math.sin(tm * b.fq + b.ph) + (hash(m.id + 7, bi, j) - 0.5) * 3);
+      c.lineWidth = b.lw * press(m, tm) * (0.7 + 0.3 * L) * k;
+      c.beginPath(); pt(m, Math.max(x0, b.t0), b.o, b.ph); c.moveTo(PX, PY); pt(m, Math.min(e, b.t1), b.o, b.ph); c.lineTo(PX, PY); c.stroke();
+    }
+  }
 }
+
+// A watercolour wash is many soft, see-through dabs; the paint pools a little where the brush lifts.
+function drawWash(c, m, ta, tb) {
+  var k = CUR.k, nd = m.nd;
+  for (var j = Math.max(0, Math.floor(ta * nd) - 1); j < nd; j++) {
+    var tj = (j + 0.5) / nd;
+    if (tj <= ta) continue;
+    if (tj > tb) break;
+    pt(m, tj, (hash(m.id, j, 2) - 0.5) * m.w * 0.22, null);
+    c.globalAlpha = m.a * (0.7 + 0.6 * hash(m.id, j, 3)) * (tj > 0.82 ? 1.45 : 1);
+    c.fillStyle = hsl(m.h, m.s, m.l + (hash(m.id, j, 1) - 0.5) * 5);
+    c.beginPath(); c.arc(PX, PY, m.w * 0.5 * (0.8 + 0.35 * hash(m.id, j, 4)) * k, 0, 2 * Math.PI); c.fill();
+  }
+  c.globalAlpha = 1;
+}
+
+function pathAt(m, s) {
+  var cum = m.cum, lo = 0, hi = cum.length - 1;
+  if (s <= 0) { QX = m.px[0]; QY = m.py[0]; return; }
+  if (s >= m.tot) { QX = m.px[hi]; QY = m.py[hi]; return; }
+  while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (cum[mid] <= s) lo = mid; else hi = mid; }
+  var t = (s - cum[lo]) / ((cum[hi] - cum[lo]) || 1);
+  QX = m.px[lo] + (m.px[hi] - m.px[lo]) * t; QY = m.py[lo] + (m.py[hi] - m.py[lo]) * t;
+}
+function drawScribble(c, m, ta, tb) {
+  var k = CUR.k, nd = m.nd;
+  c.lineCap = 'round';
+  for (var j = Math.max(0, Math.floor(ta * nd) - 1); j < nd; j++) {
+    var e = (j + 1) / nd;
+    if (e <= ta + 1e-9) continue;
+    if (e > tb + 1e-9) break;
+    var s0 = j * m.dl, s1 = Math.min(m.tot, s0 + m.dl);
+    pathAt(m, (s0 + s1) / 2);
+    var pit = hash(Math.floor(QX * 1.1), Math.floor(QY * 1.1), 5.3) < m.tooth;   // the wax barely touches the paper's tooth
+    pathAt(m, s0); var ax = QX, ay = QY; pathAt(m, s1);
+    c.globalAlpha = m.a * (0.72 + 0.28 * hash(m.id, j, 1)) * (pit ? 0.15 : 1);
+    c.strokeStyle = hsl(m.h, m.s, m.l + (hash(m.id, j, 2) - 0.5) * 7);
+    c.lineWidth = m.lw * (0.8 + 0.35 * hash(m.id, j, 3)) * k;
+    c.beginPath(); c.moveTo(cx(ax), cy(ay)); c.lineTo(cx(QX), cy(QY)); c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+
+function drawPiece(c, m, ta, tb) {
+  var r = CUR.half * CUR.k, a = m.a0 + (m.a1 - m.a0) * ta - (ta > 0 ? 0.006 : 0.03), b = m.a0 + (m.a1 - m.a0) * tb + (tb >= 1 ? 0.03 : 0);
+  c.fillStyle = m.col; c.beginPath(); c.moveTo(r, r); c.arc(r, r, r * 1.45, a, b, false); c.closePath(); c.fill();
+}
+function drawShade(c, f, m) {
+  var k = CUR.k;
+  c.shadowColor = 'rgba(30,22,14,0.32)'; c.shadowBlur = 2.6 * k; c.shadowOffsetX = 0.4 * k; c.shadowOffsetY = 1.3 * k;
+  c.fillStyle = m.col; polyPath(c, f); c.fill();
+  c.shadowColor = NOSHADOW; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+}
+function drawTile(c, m) {
+  var i, g = m.glint, h = (g + 1) % 4;
+  c.fillStyle = m.grout; c.beginPath(); c.moveTo(cx(m.gx[0]), cy(m.gy[0]));
+  for (i = 1; i < 4; i++) c.lineTo(cx(m.gx[i]), cy(m.gy[i]));
+  c.closePath(); c.fill();
+  c.fillStyle = m.col; c.beginPath(); c.moveTo(cx(m.tx[0]), cy(m.ty[0]));
+  for (i = 1; i < 4; i++) c.lineTo(cx(m.tx[i]), cy(m.ty[i]));
+  c.closePath(); c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.32)'; c.lineWidth = 0.7 * CUR.k; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(cx(m.tx[g]), cy(m.ty[g])); c.lineTo(cx(m.tx[h]), cy(m.ty[h])); c.stroke();
+}
+function drawFinish(c, f, m) {
+  var k = CUR.k, i;
+  if (m.rim) {                                                    // paint dries darker against the line
+    c.lineJoin = 'round'; c.strokeStyle = m.rc; polyPath(c, f);
+    c.globalAlpha = m.rim[0] * 0.35; c.lineWidth = m.rim[1] * 3.2 * k; c.stroke();
+    c.globalAlpha = m.rim[0]; c.lineWidth = m.rim[1] * 1.2 * k; c.stroke();
+  }
+  if (m.gx.length) {
+    c.fillStyle = m.rc; c.globalAlpha = 0.22;
+    for (i = 0; i < m.gx.length; i++) { c.beginPath(); c.arc(cx(m.gx[i]), cy(m.gy[i]), m.gr[i] * k, 0, 2 * Math.PI); c.fill(); }
+  }
+  if (m.ghost) {                                                  // the printed number, faintly through the paint
+    c.globalAlpha = m.ghost; c.fillStyle = m.rc; c.font = (f.fs * k).toFixed(1) + 'px ' + SERIF; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(String(f.c), cx(200 + f.rm * Math.cos(f.am)), cy(200 + f.rm * Math.sin(f.am)));
+  }
+  c.globalAlpha = 1;
+  if (m.seal) {
+    var s = m.seal, h = s.s * k / 2;
+    c.save(); c.globalCompositeOperation = 'source-over'; c.translate(cx(s.x), cy(s.y)); c.rotate(s.rot);
+    c.globalAlpha = 0.9; c.fillStyle = s.col; c.fillRect(-h, -h, 2 * h, 2 * h);
+    c.globalCompositeOperation = 'destination-out'; c.globalAlpha = 0.8; c.lineWidth = 0.14 * h; c.strokeRect(-0.62 * h, -0.62 * h, 1.24 * h, 1.24 * h);
+    c.globalAlpha = 0.55;
+    for (i = 0; i < s.dx.length; i++) { c.beginPath(); c.arc(s.dx[i] * h, s.dy[i] * h, s.dr[i] * k, 0, 2 * Math.PI); c.fill(); }
+    c.restore();
+  }
+}
+
 function scaleRing(R) {
   var cv = R.cv, F = R.ring.fields;
   for (var i = 0; i < F.length; i++) {
     var f = F[i]; f.sx = []; f.sy = [];
-    for (var q = 0; q < f.pts.length; q++) {
-      f.sx.push((cv.half + f.pts[q][1] * Math.cos(f.pts[q][0])) * cv.k);
-      f.sy.push((cv.half + f.pts[q][1] * Math.sin(f.pts[q][0])) * cv.k);
-    }
+    for (var q = 0; q < f.fx.length; q++) { f.sx.push((f.fx[q] - 200 + cv.half) * cv.k); f.sy.push((f.fy[q] - 200 + cv.half) * cv.k); }
   }
 }
-function fieldDone(f) { for (var j = 0; j < f.strokes.length; j++) if (f.strokes[j].k < STEPS) return false; return true; }
+function fieldDone(f) { for (var j = 0; j < f.marks.length; j++) if (f.marks[j].k < f.marks[j].n) return false; return true; }
 
 // Paint everything on ring R that is due at progress P (0 to 1 through its cycle).
 // Stops when the time budget is used up and carries on next frame, so a slow tablet never freezes.
@@ -326,31 +771,91 @@ function paintTo(R, P, budget) {
   var ring = R.ring, c = R.cv.ctx;
   if (!c || !ring) return true;
   CUR = R.cv;
-  var t0 = ms(), F = ring.fields;
+  var t0 = ms(), F = ring.fields, glaze = STYLES[ring.look.style].comp;
   for (var fi = ring.lo; fi < F.length; fi++) {
     var f = F[fi];
     if (f.w0 > P) break;
-    var t = clamp01((P - f.w0) / (f.w1 - f.w0)), M = f.strokes.length, open = false;
-    for (var j = 0; j < M; j++) {
-      var s = f.strokes[j], u = clamp01((t * (M + 1) - j) / 2);
-      u = u * u * (3 - 2 * u);
-      var want = u >= 1 ? STEPS : Math.floor(u * STEPS);
-      while (s.k < want) {
-        if (!open) { c.save(); clipField(c, f); open = true; }
-        strokeSeg(c, s, s.k / STEPS, (s.k + 1) / STEPS);
-        s.k++;
+    var t = clamp01((P - f.w0) / (f.w1 - f.w0)), M = f.nm, mode = 0;
+    for (var j = 0; j < f.marks.length; j++) {
+      var m = f.marks[j], want;
+      if (j < M) { var u = clamp01((t * (M + 1) - j) / 2); u = u * u * (3 - 2 * u); want = u >= 1 ? m.n : Math.floor(u * m.n); }
+      else want = t >= 1 ? m.n : 0;                              // finishing touches wait until the field is full
+      while (m.k < want) {
+        var need = m.clip || 1;
+        if (mode !== need) {
+          if (mode) c.restore();
+          c.save();
+          if (need === 1) { clipField(c, f); if (glaze) c.globalCompositeOperation = 'multiply'; } else clipRing(c, R);
+          mode = need;
+        }
+        drawMark(c, f, m, m.k / m.n, (m.k + 1) / m.n);
+        m.k++;
         if (ms() - t0 > budget) { c.restore(); return false; }
       }
     }
-    if (open) c.restore();
+    if (mode) c.restore();
   }
   while (ring.lo < F.length && fieldDone(F[ring.lo])) ring.lo++;
   return true;
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE WASH. When a ring is full, its paint is lifted onto the wash layer, which fades away,
-   while the new ring starts on clean paper underneath. Nothing waits, so the seconds never stop.
+   WET PAINT. Fresh oil, ink and watercolour shine. The shine is worked out from when each part of a mark
+   was due, so it looks the same whether it was painted live or caught up, and it dries as time passes.
+   --------------------------------------------------------------------------------------------- */
+function dueP(f, j, M, v) {                                     // when a mark was v of the way done
+  var u = 0.5 - Math.sin(Math.asin(1 - 2 * v) / 3);
+  return f.w0 + (2 * u + j) / (M + 1) * (f.w1 - f.w0);
+}
+function shine(c, m, va, vb, off) {
+  c.beginPath();
+  for (var q = 0; q <= 3; q++) { pt(m, va + (vb - va) * q / 3, off, null); if (q) c.lineTo(PX, PY); else c.moveTo(PX, PY); }
+  c.stroke();
+}
+function drawWet(R, c, A) {
+  var F = R.ring.fields, per = R.secs, dryP = R.dry / per, k = CUR.k;
+  c.lineCap = 'round';
+  for (var fi = 0; fi < F.length; fi++) {
+    var f = F[fi];
+    if (f.w0 > R.shown) break;
+    if (f.w1 < R.p - dryP) continue;
+    var M = f.nm, open = false;
+    for (var j = 0; j < M; j++) {
+      var m = f.marks[j];
+      if (!m.k || (m.kind !== M_BRUSH && m.kind !== M_WASH)) continue;
+      var t = (R.p - dryP - f.w0) / (f.w1 - f.w0), u = clamp01((t * (M + 1) - j) / 2), vlo = u * u * (3 - 2 * u), vhi = m.k / m.n;
+      if (vhi <= vlo + 1e-4) continue;
+      if (!open) { c.save(); clipField(c, f); open = true; }
+      var side = (m.nx * -0.6 + m.ny * -0.8) > 0 ? 1 : -1;      // the light comes from the top left
+      for (var q = 0; q < 3; q++) {
+        var va = vlo + (vhi - vlo) * q / 3, vb = vlo + (vhi - vlo) * (q + 1) / 3, age = (R.p - dueP(f, j, M, (va + vb) / 2)) * per;
+        var al = A * Math.pow(clamp01(1 - age / R.dry), 1.5);
+        if (al < 0.012) continue;
+        if (m.kind === M_BRUSH) { c.strokeStyle = 'rgba(255,255,255,' + al.toFixed(3) + ')'; c.lineWidth = Math.max(0.7, m.w * 0.11) * k; shine(c, m, va, vb, side * m.w * 0.24); }
+        else { c.strokeStyle = 'rgba(255,255,255,' + (al * 0.5).toFixed(3) + ')'; c.lineWidth = m.w * 0.4 * k; shine(c, m, va, vb, side * m.w * 0.12); }
+      }
+    }
+    if (open) c.restore();
+  }
+}
+function updateWet(cv) {
+  var c = cv.wctx, t = ms();
+  if (!c || cv.wet.width < 2 || t - cv.wetAt < cv.wetEvery) return;
+  cv.wetAt = t;
+  c.clearRect(0, 0, cv.wet.width, cv.wet.height);
+  CUR = cv;
+  for (var i = 0; i < RINGS.length; i++) {
+    var R = RINGS[i];
+    if (R.cv !== cv || !R.ring) continue;
+    var A = STYLES[R.ring.look.style].sheen;
+    if (A) drawWet(R, c, A);
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   THE WASH. When a ring is full, its paint is lifted onto the wash layer, and water sweeps round it
+   clockwise from twelve, taking the paint with it and leaving a faint stain that fades. The new ring
+   starts on clean paper underneath. Nothing waits, so the seconds never stop.
    --------------------------------------------------------------------------------------------- */
 function annuli(c, cv, list) {
   var m = cv.half * cv.k;
@@ -371,23 +876,96 @@ function washLayer(cv, all) {
   w.style.webkitTransition = 'none'; w.style.transition = 'none'; w.style.opacity = '1';
   if (wc) {
     wc.clearRect(0, 0, w.width, w.height);
-    wc.save(); annuli(wc, cv, list); wc.clip(); wc.drawImage(cv.el, 0, 0); wc.restore();
+    wc.save(); annuli(wc, cv, list); wc.clip(); wc.drawImage(cv.el, 0, 0);
+    if (cv.wet.width === cv.el.width) wc.drawImage(cv.wet, 0, 0);
+    wc.restore();
   }
   var c = cv.ctx;
   c.save(); annuli(c, cv, list); c.clip(); c.clearRect(0, 0, cv.el.width, cv.el.height); c.restore();
-  void w.offsetWidth;                                  // let the browser see full opacity before the fade starts
-  var tr = 'opacity ' + cv.fade + 's ease-in';
-  w.style.webkitTransition = tr; w.style.transition = tr; w.style.opacity = '0';
-  var g = ++cv.gen;
-  if (cv === SLOW) setTimeout(function () { if (g === cv.gen) { w.width = 1; w.height = 1; } }, cv.fade * 1000 + 1000);   // give the memory back
+  if (cv.wctx) cv.wctx.clearRect(0, 0, cv.wet.width, cv.wet.height);
+  cv.wetAt = 0;
+  cv.sweep = { t0: ms(), last: 0, gen: ++cv.gen };
+}
+function sweepStep(cv) {
+  var sw = cv.sweep;
+  if (!sw) return;
+  var w = cv.wash, wc = w.width > 1 ? w.getContext('2d') : null, q = (ms() - sw.t0) / cv.sweepMs;
+  var SOFT = 0.75, STAIN = 0.1, front = Math.min(1, q) * (2 * Math.PI + SOFT);
+  if (wc && front > sw.last) {
+    var a = 1 - Math.pow(STAIN, Math.min(1, (front - sw.last) / SOFT)), m = cv.half * cv.k;
+    var from = Math.max(0, sw.last - SOFT), to = Math.min(2 * Math.PI, front);
+    if (to > from) {
+      wc.save(); wc.globalCompositeOperation = 'destination-out'; wc.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')';
+      wc.beginPath(); wc.moveTo(m, m); wc.arc(m, m, m * 1.5, from - Math.PI / 2, to - Math.PI / 2, false); wc.closePath(); wc.fill();
+      wc.restore();
+    }
+    sw.last = front;
+  }
+  if (q >= 1) {                                                   // the stain fades, and the memory is given back
+    cv.sweep = null;
+    var tr = 'opacity 2.4s ease-out', g = sw.gen;
+    w.style.webkitTransition = tr; w.style.transition = tr; w.style.opacity = '0';
+    if (cv === SLOW) setTimeout(function () { if (g === cv.gen && !cv.sweep) { w.width = 1; w.height = 1; } }, 3600);
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE FACE: sizes, the outline drawings, the digits and the date.
+   PAPER. A small tile of grain for each kind of paper, made once and laid over the whole screen.
    --------------------------------------------------------------------------------------------- */
-var face = $('face'), stage = $('stage');
+var GRAIN = {};
+function vnoise(lat, G, x, y, T) {                              // smooth noise that repeats every T pixels
+  var fx = x / T * G, fy = y / T * G, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy;
+  tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+  var x0 = ix % G, x1 = (ix + 1) % G, y0 = iy % G, y1 = (iy + 1) % G;
+  var a = lat[y0 * G + x0], b = lat[y0 * G + x1], c = lat[y1 * G + x0], d = lat[y1 * G + x1];
+  return a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty;
+}
+function fibres(c, T, R) {
+  for (var i = 0; i < 70; i++) {
+    var x = R() * T, y = R() * T, a = R() * Math.PI, len = 8 + R() * 24, bend = (R() - 0.5) * 8, light = R() < 0.5;
+    c.strokeStyle = light ? 'rgba(255,255,255,0.14)' : 'rgba(70,52,36,0.08)'; c.lineWidth = 0.6 + R() * 0.7;
+    for (var ox = -T; ox <= T; ox += T) for (var oy = -T; oy <= T; oy += T) {
+      c.beginPath(); c.moveTo(x + ox, y + oy);
+      c.quadraticCurveTo(x + ox + Math.cos(a) * len / 2 - Math.sin(a) * bend, y + oy + Math.sin(a) * len / 2 + Math.cos(a) * bend, x + ox + Math.cos(a) * len, y + oy + Math.sin(a) * len);
+      c.stroke();
+    }
+  }
+}
+function grainURL(kind) {
+  if (GRAIN[kind] !== undefined) return GRAIN[kind];
+  var url = '';
+  try {
+    var T = 240, el = doc.createElement('canvas'); el.width = T; el.height = T;
+    var c = el.getContext('2d'), img = c.createImageData(T, T), d = img.data, R = rng(kind.length * 7919 + kind.charCodeAt(0)), i, x, y;
+    var big = [], fine = [];
+    for (i = 0; i < 36; i++) big.push(R());
+    for (i = 0; i < 576; i++) fine.push(R());
+    var DARK = { linen: 40, cold: 34, tooth: 36, smooth: 22, stone: 26, fibre: 22 }[kind] || 24, LIGHT = DARK * 0.8;
+    for (y = 0; y < T; y++) for (x = 0; x < T; x++) {
+      var n = R(), v, B6 = vnoise(big, 6, x, y, T) - 0.5, B24 = vnoise(fine, 24, x, y, T) - 0.5;
+      if (kind === 'linen') v = 0.3 * Math.sin(2 * Math.PI * (x / 6 + 0.13 * Math.sin(2 * Math.PI * y / 60))) * Math.sin(2 * Math.PI * (y / 6 + 0.13 * Math.sin(2 * Math.PI * x / 60))) + (n - 0.5) * 0.55 + B6 * 0.3;
+      else if (kind === 'cold') v = B6 * 0.3 + B24 * 0.35 + (n - 0.5) * 0.5;
+      else if (kind === 'tooth') v = (n - 0.5) * 0.9 + B24 * 0.5 + (n > 0.992 ? 0.8 : 0);
+      else if (kind === 'stone') v = (n - 0.5) * 0.6 + B6 * 0.22 + B24 * 0.3;
+      else v = (n - 0.5) * 0.5 + B6 * 0.32;
+      var p = (y * T + x) * 4, a = v > 0 ? v * DARK : -v * LIGHT;
+      if (v > 0) { d[p] = 70; d[p + 1] = 52; d[p + 2] = 36; } else { d[p] = 255; d[p + 1] = 255; d[p + 2] = 255; }
+      d[p + 3] = a < 0 ? 0 : a > 255 ? 255 : Math.round(a);
+    }
+    c.putImageData(img, 0, 0);
+    if (kind === 'fibre') fibres(c, T, R);
+    url = el.toDataURL('image/png');
+  } catch (e) { url = ''; }
+  GRAIN[kind] = url;
+  return url;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   THE FACE: sizes, the outline drawings, the digits and the date, the colours of the style.
+   --------------------------------------------------------------------------------------------- */
+var face = $('face'), stage = $('stage'), grainEl = $('grain'), lookEl = $('look'), disc = $('disc');
 var timeEl = $('time'), dateEl = $('date'), timeSpan = timeEl.firstChild, dateSpan = dateEl.firstChild;
-var S = 0, lastTime = '', lastDate = '';
+var S = 0, lastTime = '', lastDate = '', night = null, applied = { style: null, pal: null }, swiftT = 0;
 
 function drawLines(R) {
   var h = [], i, q, F = R.ring.fields;
@@ -404,18 +982,26 @@ function drawLines(R) {
   R.lines.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' + h.join('') + '</svg>';
 }
 
+function sizeWet(cv) {
+  var on = applied.style && STYLES[applied.style].sheen > 0, px = on ? cv.el.width : 1;
+  if (cv.wet.width !== px || cv.wet.height !== px) { cv.wet.width = px; cv.wet.height = px; }
+  else if (cv.wctx) cv.wctx.clearRect(0, 0, px, px);
+  try { cv.wctx = on && cv.wet.getContext ? cv.wet.getContext('2d') : null; } catch (e) { cv.wctx = null; }
+  cv.wetAt = 0;
+}
 function sizeLayer(cv, dpr) {
   var css = S * cv.half * 2 / 400, off = (S - css) / 2, px = Math.max(10, Math.min(2400, Math.round(css * dpr)));
-  var els = [cv.el, cv.wash];
-  for (var i = 0; i < 2; i++) {
+  var els = [cv.el, cv.wash, cv.wet];
+  for (var i = 0; i < 3; i++) {
     els[i].style.left = off + 'px'; els[i].style.top = off + 'px';
     els[i].style.width = css + 'px'; els[i].style.height = css + 'px';
   }
   cv.el.width = px; cv.el.height = px;
-  cv.wash.width = 1; cv.wash.height = 1; cv.wash.style.opacity = '0';
+  cv.wash.width = 1; cv.wash.height = 1; cv.wash.style.opacity = '0'; cv.sweep = null;
   try { cv.ctx = cv.el.getContext ? cv.el.getContext('2d') : null; } catch (e) { cv.ctx = null; }
   if (cv.ctx) cv.ctx.lineJoin = 'round';
   cv.k = px / (cv.half * 2);
+  sizeWet(cv);
 }
 
 function layout() {
@@ -426,15 +1012,20 @@ function layout() {
   face.style.left = Math.round((vw - s) / 2) + 'px'; face.style.top = Math.round((vh - s) / 2) + 'px';
   var dpr = Math.min(2, win.devicePixelRatio || 1);
   sizeLayer(SLOW, dpr); sizeLayer(FAST, dpr);
+  grainEl.style.backgroundSize = Math.round(240 / dpr) + 'px ' + Math.round(240 / dpr) + 'px';
+  var D = Math.round(s * 0.41);                                   // the menu fills the space inside the seconds ring
+  disc.style.width = D + 'px'; disc.style.height = D + 'px';
+  disc.style.left = Math.round((s - D) / 2) + 'px'; disc.style.top = Math.round((s - D) / 2) + 'px';
+  disc.style.fontSize = (Math.round(s * 0.018 * 10) / 10) + 'px';
   for (var i = 0; i < RINGS.length; i++) {
     var R = RINGS[i];
-    if (R.ring) { scaleRing(R); resetStrokes(R); }
+    if (R.ring) { scaleRing(R); resetMarks(R); }
   }
   lastTime = lastDate = '';            // fit the text again at the new size
 }
-function resetStrokes(R) {
+function resetMarks(R) {
   var F = R.ring.fields;
-  for (var i = 0; i < F.length; i++) for (var j = 0; j < F[i].strokes.length; j++) F[i].strokes[j].k = 0;
+  for (var i = 0; i < F.length; i++) for (var j = 0; j < F[i].marks.length; j++) F[i].marks[j].k = 0;
   R.ring.lo = 0; R.shown = 0;
 }
 
@@ -462,7 +1053,15 @@ function setText(now) {
   }
 }
 
-var night = null;
+// The colours of paper, lines and digits come from the style, by day or by night.
+function applyTheme() {
+  if (!applied.style) return;
+  var th = THEMES[applied.style][night ? 1 : 0];
+  lookEl.textContent = 'body{background-color:' + th.bg + ';color:' + th.ink + '}#date{color:' + th.sub + '}' +
+    '.ol{stroke:' + th.ol + ';stroke-width:' + th.ow + '}.nm{fill:' + th.nm + ';fill-opacity:' + th.no + '}#paint{opacity:' + (th.po || 1) + '}';
+  var meta = doc.querySelector('meta[name=theme-color]');
+  if (meta) meta.setAttribute('content', th.bg);
+}
 function setTheme(now) {
   var n;
   if (CFG.theme) n = CFG.theme === 'dark';
@@ -471,12 +1070,26 @@ function setTheme(now) {
     var m = now.getHours() * 60 + now.getMinutes(), a = CFG.night.from, b = CFG.night.to;
     n = a > b ? (m >= a || m < b) : (m >= a && m < b);
   }
-  if (n !== night) {
-    night = n;
-    setClass(doc.body, 'night', n);
-    var meta = doc.querySelector('meta[name=theme-color]');
-    if (meta) meta.setAttribute('content', n ? '#1F1B30' : '#FAECE1');
+  if (n !== night) { night = n; setClass(doc.body, 'night', n); applyTheme(); }
+}
+// Takes on the look for now: a new choice, or the next style of the day at midnight. True if it changed.
+function checkLook(now, swift) {
+  var L = lookFor(now);
+  if (L.style === applied.style && L.pal === applied.pal) return false;
+  var styleChanged = L.style !== applied.style;
+  applied.style = L.style; applied.pal = L.pal;
+  if (swift) {
+    setClass(doc.body, 'swift', true); clearTimeout(swiftT);
+    swiftT = setTimeout(function () { setClass(doc.body, 'swift', false); }, 1800);
   }
+  applyTheme();
+  if (styleChanged) {
+    var u = grainURL(STYLES[L.style].paper);
+    grainEl.style.backgroundImage = u ? 'url(' + u + ')' : 'none';
+    sizeWet(SLOW); sizeWet(FAST);
+  }
+  if (menuOn) markMenu();
+  return true;
 }
 function setClass(el, c, on) {
   var has = (' ' + el.className + ' ').indexOf(' ' + c + ' ') >= 0;
@@ -487,7 +1100,7 @@ function setClass(el, c, on) {
 // At midnight the whole face moves a few pixels, so over the years no pixel shows the same thing all the time.
 var driftDay = -1;
 function drift(now) {
-  var day = Math.round(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000);   // the local date
+  var day = dayNumber(now);
   if (day === driftDay) return;
   driftDay = day;
   var a = (day % 997) * 2.39996, r = Math.min(win.innerWidth || 800, win.innerHeight || 600) * 0.006;
@@ -496,14 +1109,65 @@ function drift(now) {
 }
 
 function build(R, now) {
-  var hb = now.getHours() >= 12 ? 12 : 0, wNow = weightsFor(now.getHours());
+  var hb = now.getHours() >= 12 ? 12 : 0, look = { style: applied.style, pal: applied.pal }, wNow = weightsFor(now.getHours(), look.pal);
   // the hours ring takes the light of each hour; the other rings take the light of now
-  var wf = R.period === 'half' ? function (k) { return weightsFor(hb + k); } : function () { return wNow; };
-  R.ring = makeRing(R, seedOf(R.key, R.salt), wf);
+  var wf = R.period === 'half' ? function (k) { return weightsFor(hb + k, look.pal); } : function () { return wNow; };
+  R.ring = makeRing(R, seedOf(R.key, R.salt), wf, look);
   R.ring.key = R.key;
   R.shown = 0;
   scaleRing(R);
   drawLines(R);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   THE MENU. Tap the digits and the styles and palettes take their place: a row of words, a row of small
+   rings in each palette's paints. Choosing one repaints the clock around the menu at once. A tap anywhere
+   else, or twelve seconds without one, and the digits come back.
+   --------------------------------------------------------------------------------------------- */
+var menuOn = false, menuT = 0, mStyle = $('mStyle'), mPal = $('mPal');
+function buildMenu() {
+  var W = CFG.lang.look, rows = [['oil', 'water', 'crayon'], ['paper', 'mosaic', 'ink'], ['daily']], h = '', i, j;
+  for (i = 0; i < rows.length; i++) {
+    h += '<div class="ro">';
+    for (j = 0; j < rows[i].length; j++) h += '<button class="op" type="button" data-s="' + rows[i][j] + '">' + W[rows[i][j]] + '</button>';
+    h += '</div>';
+  }
+  mStyle.innerHTML = h;
+  mPal.innerHTML = '';
+  for (i = 0; i < PAL_ORDER.length; i++) {
+    var sp = doc.createElement('span'), cv = doc.createElement('canvas'), c, P = PALETTES[PAL_ORDER[i]].p;
+    sp.className = 'sw'; sp.setAttribute('data-p', PAL_ORDER[i]);
+    cv.width = 64; cv.height = 64;
+    try { c = cv.getContext('2d'); } catch (e) { c = null; }
+    if (c) for (j = 0; j < 5; j++) {
+      var a0 = -Math.PI / 2 + j * 2 * Math.PI / 5 + 0.08, a1 = a0 + 2 * Math.PI / 5 - 0.16;
+      c.beginPath(); c.arc(32, 32, 27, a0, a1, false); c.arc(32, 32, 15, a1, a0, true); c.closePath();
+      c.fillStyle = hsl(P[j][0], P[j][1], P[j][2]); c.fill();
+    }
+    sp.appendChild(cv); mPal.appendChild(sp);
+  }
+}
+function markMenu() {
+  var bs = mStyle.getElementsByTagName('button'), ps = mPal.childNodes, i;
+  for (i = 0; i < bs.length; i++) setClass(bs[i], 'sel', bs[i].getAttribute('data-s') === LOOK.style);
+  for (i = 0; i < ps.length; i++) setClass(ps[i], 'sel', ps[i].getAttribute('data-p') === applied.pal);
+}
+function poke() { clearTimeout(menuT); menuT = setTimeout(closeMenu, 12000); }
+function openMenu() { markMenu(); menuOn = true; setClass(doc.body, 'menu', true); poke(); }
+function closeMenu() { menuOn = false; clearTimeout(menuT); setClass(doc.body, 'menu', false); }
+function setLook(style, pal) {
+  LOOK.style = style; LOOK.pal = pal;
+  try { win.localStorage.setItem('tbn-look', JSON.stringify(LOOK)); } catch (e) {}
+  // a style or palette in the address would win at the next reload, so take it out of the address
+  if ((Q.style || Q.palette) && win.history && history.replaceState) {
+    try {
+      var keep = [], parts = (location.search || '').replace(/^\?/, '').split('&');
+      for (var i = 0; i < parts.length; i++) if (parts[i] && !/^(style|palette)=/.test(parts[i])) keep.push(parts[i]);
+      history.replaceState(null, '', location.pathname + (keep.length ? '?' + keep.join('&') : '') + location.hash);
+      delete Q.style; delete Q.palette;
+    } catch (e) {}
+  }
+  if (checkLook(clockNow(), true)) restart();
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -546,9 +1210,10 @@ function tick() {
   var t = ms(), dt = lastWork ? Math.min(0.25, Math.max(0, (t - lastWork) / 1000)) : 0.04;
   lastWork = t; lastTick = Date.now();
   var now = clockNow();
-  try { setText(now); setTheme(now); drift(now); daily(now); } catch (e) { fault(e); }
+  try { setTheme(now); checkLook(now, false); setText(now); drift(now); daily(now); } catch (e) { fault(e); }
   try { paintAll(now, dt); } catch (e) { fault(e); }
-  if (CFG.debug) { try { debug(); } catch (e) {} }
+  try { if (!plain) { sweepStep(FAST); sweepStep(SLOW); updateWet(FAST); updateWet(SLOW); } } catch (e) { fault(e); }
+  if (CFG.debug) { var took = ms() - t; busy += took; if (took > worst) worst = took; try { debug(); } catch (e) {} }
   schedule();
 }
 function schedule() {
@@ -624,7 +1289,8 @@ function keepAwake() {
 }
 
 /* ---------------------------------------------------------------------------------------------
-   EVENTS. Waking up, turning the screen, a tap for full screen. Nothing else is touchable.
+   EVENTS. Waking up, turning the screen, a tap. A tap on the digits opens the menu; anywhere else it asks
+   for full screen. Nothing else is touchable.
    --------------------------------------------------------------------------------------------- */
 function onShow() { if (!doc.hidden) { lastWork = 0; keepAwake(); tick(); } }
 doc.addEventListener('visibilitychange', onShow, false);
@@ -639,14 +1305,33 @@ function onResize() {
 win.addEventListener('resize', onResize, false);
 win.addEventListener('orientationchange', onResize, false);
 
-doc.addEventListener('click', function () {
+doc.addEventListener('click', function (e) {
   keepAwake();
+  var el = e.target, hit = null;
+  while (el && el.getAttribute && el !== doc.body) {
+    if (el.getAttribute('data-s') || el.getAttribute('data-p')) { hit = el; break; }
+    el = el.parentNode;
+  }
+  var r = face.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  var inside = dx * dx + dy * dy < S * S * 0.042;                 // within the seconds ring
   try {
-    var el = doc.documentElement;
+    if (menuOn) {
+      if (hit) {
+        if (hit.getAttribute('data-s')) setLook(hit.getAttribute('data-s'), null);
+        else setLook(LOOK.style, hit.getAttribute('data-p'));
+        markMenu(); poke();
+      } else if (inside) poke();
+      else closeMenu();
+      return;
+    }
+    if (inside) { openMenu(); return; }
+  } catch (x) { fault(x); }
+  try {
+    var de = doc.documentElement;
     if (doc.fullscreenElement || doc.webkitFullscreenElement) return;
-    var rq = el.requestFullscreen || el.webkitRequestFullscreen;
-    if (rq) { var p = rq.call(el); if (p && p.then) p.then(null, function () {}); }
-  } catch (e) {}
+    var rq = de.requestFullscreen || de.webkitRequestFullscreen;
+    if (rq) { var p = rq.call(de); if (p && p.then) p.then(null, function () {}); }
+  } catch (x) {}
 }, false);
 doc.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
 doc.addEventListener('gesturestart', function (e) { e.preventDefault(); }, false);
@@ -665,39 +1350,69 @@ if (CFG.debug) win.clockDebug = {   // for testing from the browser console
     var out = {};
     for (var i = 0; i < RINGS.length; i++) {
       var R = RINGS[i], t = ms(), n = drawn;
-      resetStrokes(R); paintTo(R, 1, 1e9);
+      resetMarks(R); paintTo(R, 1, 1e9);
       out[R.name] = { ms: Math.round(ms() - t), steps: drawn - n };
     }
     return out;
   },
   state: function () {
-    var out = { plain: plain, faults: faults.length, night: night, slow: SLOW.el.width, fast: FAST.el.width };
+    var out = { plain: plain, faults: faults.length, night: night, look: applied.style + '/' + applied.pal, slow: SLOW.el.width, fast: FAST.el.width };
     for (var i = 0; i < RINGS.length; i++) out[RINGS[i].name] = { key: RINGS[i].ring && RINGS[i].ring.key, shown: +RINGS[i].shown.toFixed(4) };
+    return out;
+  },
+  look: function (s, p) { setLook(normStyle(s) || LOOK.style, normPal(p)); return applied.style + '/' + applied.pal; },
+  paints: function (many) {                                       // how many fields of each number on each ring
+    var out = {};
+    if (many) {                                                   // or over many made-up minute rings, at one hour of the day
+      var n5 = [0, 0, 0, 0, 0], R0 = RINGS[2];
+      for (var s = 0; s < many; s++) {
+        var rg = makeRing(R0, seedOf(s * 7919 + 13, R0.salt), function () { return weightsFor(23, applied.pal); }, { style: applied.style, pal: applied.pal });
+        for (var q = 0; q < rg.fields.length; q++) n5[rg.fields[q].c - 1]++;
+      }
+      return n5.join(' ') + '  expected ' + JSON.stringify(weightsFor(23, applied.pal));
+    }
+    for (var i = 0; i < RINGS.length; i++) {
+      var F = RINGS[i].ring ? RINGS[i].ring.fields : [], n = [0, 0, 0, 0, 0];
+      for (var j = 0; j < F.length; j++) n[F[j].c - 1]++;
+      out[RINGS[i].name] = n.join(' ');
+    }
+    return out;
+  },
+  build: function () {                                            // how long it takes to draw up each ring, in ms
+    var out = {}, now = clockNow();
+    for (var i = 0; i < RINGS.length; i++) {
+      var R = RINGS[i], t = ms();
+      for (var n = 0; n < 5; n++) makeRing(R, seedOf(R.key + n, R.salt), function () { return weightsFor(now.getHours(), applied.pal); }, { style: applied.style, pal: applied.pal });
+      out[R.name] = Math.round((ms() - t) / 5 * 10) / 10;
+    }
     return out;
   },
   jump: function (sec) { if (TEST) { TEST_START = (TEST_START === null ? BOOT : TEST_START) + sec * 1000; tick(); } },   // move the pretend clock
   errors: function (n) { for (var i = 0; i < n; i++) fault(new Error('test')); }
 };
-var fpsCount = 0, fpsAt = 0, fpsShown = 0;
+var fpsCount = 0, fpsAt = 0, fpsShown = 0, busy = 0, busyShown = 0, worst = 0, worstShown = 0;
 function debug() {
   fpsCount++;
   var t = Date.now();
   if (t - fpsAt < 1000) return;
-  fpsShown = Math.round(fpsCount * 1000 / (t - fpsAt || 1)); fpsCount = 0; fpsAt = t;
+  fpsShown = Math.round(fpsCount * 1000 / (t - fpsAt || 1)); busyShown = Math.round(busy * 1000 / (t - fpsAt || 1)); worstShown = Math.round(worst);
+  fpsCount = 0; fpsAt = t; busy = 0; worst = 0;
   dbg.style.display = 'block';
   var up = Math.floor((t - BOOT) / 60000), p = [];
   for (var i = 0; i < RINGS.length; i++) p.push(RINGS[i].name + ' ' + Math.round(RINGS[i].shown * 100) + '%');
-  dbg.textContent = 'Time by numbers ' + VERSION + (TEST ? '  test x' + SPEED : '') + '   ' + fpsShown + ' fps' +
-    '\nup ' + Math.floor(up / 60) + 'h ' + (up % 60) + 'm   ' + p.join('  ') + '   strokes ' + drawn +
+  dbg.textContent = 'Time by numbers ' + VERSION + '  ' + applied.style + '/' + applied.pal + (TEST ? '  test x' + SPEED : '') + '   ' + fpsShown + ' fps, work ' + busyShown + ' ms/s, slowest frame ' + worstShown + ' ms' +
+    '\nup ' + Math.floor(up / 60) + 'h ' + (up % 60) + 'm   ' + p.join('  ') + '   marks ' + drawn +
     '\nerrors last hour ' + faults.length + (lastFault ? '   last: ' + lastFault : '') + (lock ? '   screen kept on' : '');
 }
 
 /* ---------------------------------------------------------------------------------------------
    START
    --------------------------------------------------------------------------------------------- */
-try { layout(); } catch (e) { fault(e); }
 var now0 = clockNow();
-try { setTheme(now0); setText(now0); drift(now0); } catch (e) { fault(e); }
+try { setTheme(now0); checkLook(now0, false); } catch (e) { fault(e); }
+try { layout(); } catch (e) { fault(e); }
+try { buildMenu(); } catch (e) { fault(e); }
+try { setText(now0); drift(now0); } catch (e) { fault(e); }
 try { for (var r0 = 0; r0 < RINGS.length; r0++) { when(RINGS[r0], now0); build(RINGS[r0], now0); } } catch (e) { fault(e); }
 keepAwake();
 setTimeout(function () {
