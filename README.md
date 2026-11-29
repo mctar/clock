@@ -1,9 +1,10 @@
 # Time by numbers
 
 A wall clock that paints itself by numbers. It grew out of a paint-by-number timer in a workshop slide deck.
-It paints in six styles (oil, watercolour, crayon, cut paper, mosaic and ink) with seven palettes, on light,
-toned, dark or black paper. A seventh style, Renaissance, drops the numbers: a polymath fills the rings with
-drawings. Tap the digits to choose.
+It paints in six styles (oil, watercolour, crayon, cut paper, mosaic and ink) with eight palettes, on light,
+toned, dark or black paper. Two more styles are opposites. In Renaissance a polymath fills the rings with
+drawings, different every hour. In Ledger a clerk fills in a ruled sheet by the book, the same every day.
+Tap the digits to choose.
 
 **Live at [clock.btrbot.com](https://clock.btrbot.com/)**
 
@@ -45,7 +46,8 @@ touchable, and nothing is shown until you tap.
 | **Mosaic** | Tiles set one at a time in rows that follow the ring, with grout between. | Clay: umber, terracotta, ochre, sage, bone |
 | **Ink** | Broad ink strokes in greys that dry into white streaks, on fibrous paper, with a small red seal at the end of each hour. | Sumi: ink greys with a touch of vermilion |
 | **Renaissance** | No fields and no numbers: a polymath's notebook drawn with a quill on laid paper. See below. | Codex: iron-gall ink, sepia, red chalk, ochre, white chalk |
-| **Daily** | A different style for each day of the week, with its own palette: Renaissance on Sunday, then oil, watercolour, crayon, cut paper, mosaic and ink. It changes at midnight, when all three rings wash off anyway. | |
+| **Ledger** | The opposite of Renaissance: a ruled sheet, filled in one cell at a time by a fixed rule, the same every day. See below. | Ledger: bottle green, ledger green, sage, straw, cream |
+| **Daily** | A different style each day, with its own palette: Renaissance on Sunday, Ledger on Monday, and the six media in turn on the other days (oil, watercolour, crayon, cut paper, mosaic, ink, then oil again). It changes at midnight, when all three rings wash off anyway. | |
 
 Any palette goes with any style. Choosing a style also brings back its own palette; choose a palette after
 that to mix. The fields and numbers stay the same whichever style and palette you pick. Only the medium changes.
@@ -90,6 +92,30 @@ before, then finishes the one before that with a touch of red chalk and a few li
 - Any palette works with it (the darkest paint is the ink, the most colourful the chalk), and Codex works with
   the other styles too: oil in sepia and red chalk looks like an old master's underpainting.
 
+### Ledger
+
+The opposite of the polymath: nothing is left to chance. Each ring is a ruled sheet, its columns running clockwise
+from a red double rule at twelve and its rows running inwards. A clerk fills it in by the book: down the column,
+then on to the next.
+
+| Ring | Sheet | One cell |
+| --- | --- | --- |
+| **Hours** | 12 columns of 4 rows | a quarter of an hour, written as its time (9:15) |
+| **Minutes** | 20 columns of 3 rows | a minute |
+| **Seconds** | 30 columns of 2 rows | a second |
+
+- **A cell is entered when its time is up**, all at once, with its time written in it. Nothing is drawn by hand
+  and nothing grows: the rings tick. A cursor with a small square handle, as in a spreadsheet, waits on the cell
+  being worked on.
+- **The colour of each cell comes from a fixed rule**, the way a spreadsheet's conditional formatting colours
+  cells by their value. On the hours ring the colour follows the light of the day, from the palette's first paint
+  at one in the night to its last at one in the afternoon. On the minutes and seconds rings it runs from the first
+  paint to the last over the ring.
+- **No dice.** The sheet is the same at the same time every day, and a full ring is wiped clean, without a stain.
+- On light paper the palest end of the scale is left out, so no cell disappears into the paper; on dark paper the
+  darkest end is. When Auto turns the paper dark or light, the sheet is filled in again in the new colours.
+- Any palette works with it. Dusk runs from violet at night to amber in the morning.
+
 ### Keeping the choice
 
 The choice is saved on the tablet, so it survives reloads and restarts. A `style`, `palette` or `theme` in the
@@ -111,10 +137,12 @@ address takes precedence over the menu, so leave them out of Fully's Start URL i
 - Each style: [oil](https://clock.btrbot.com/?style=oil), [watercolour](https://clock.btrbot.com/?style=watercolour),
   [crayon](https://clock.btrbot.com/?style=crayon), [cut paper](https://clock.btrbot.com/?style=paper),
   [mosaic](https://clock.btrbot.com/?style=mosaic), [ink](https://clock.btrbot.com/?style=ink),
-  [renaissance](https://clock.btrbot.com/?style=renaissance).
+  [renaissance](https://clock.btrbot.com/?style=renaissance), [ledger](https://clock.btrbot.com/?style=ledger).
 - [clock.btrbot.com/?style=renaissance&at=11:59:30](https://clock.btrbot.com/?style=renaissance&at=11:59:30) shows a whole
   morning's notebook page just before noon; [with theme=toned](https://clock.btrbot.com/?style=renaissance&theme=toned&at=11:59:30)
   on toned paper; [at=23:59:30](https://clock.btrbot.com/?style=renaissance&at=23:59:30) the evening's, in chalk.
+- [clock.btrbot.com/?style=ledger&at=11:59:50](https://clock.btrbot.com/?style=ledger&at=11:59:50) shows a whole morning's
+  sheet just before noon; [at=23:59:50](https://clock.btrbot.com/?style=ledger&at=23:59:50) the afternoon and evening, at night.
 - [clock.btrbot.com/?debug=1](https://clock.btrbot.com/?debug=1) adds a status line: style, frames per second, how many
   milliseconds of work each second takes, uptime, errors, how far each ring is painted.
 
@@ -126,8 +154,8 @@ Add these to the address, for example `https://clock.btrbot.com/?lang=no&night=2
 
 | Setting | What it does |
 | --- | --- |
-| `style=ink` | Paint in one style: `oil`, `watercolour`, `crayon`, `paper` (cut paper), `mosaic`, `ink`, `renaissance`, or `daily` for a different one each day of the week. Overrides the menu. |
-| `palette=harbour` | Paint with one palette: `dusk`, `harbour`, `orchard`, `clay`, `bauhaus`, `sumi`, `codex`. Left out: the style's own. Overrides the menu. |
+| `style=ink` | Paint in one style: `oil`, `watercolour`, `crayon`, `paper` (cut paper), `mosaic`, `ink`, `renaissance`, `ledger`, or `daily` for a different one each day. Overrides the menu. |
+| `palette=harbour` | Paint with one palette: `dusk`, `harbour`, `orchard`, `clay`, `bauhaus`, `sumi`, `codex`, `ledger`. Left out: the style's own. Overrides the menu. |
 | `theme=black` | The paper: `auto` (light by day, dark at night), `light`, `toned`, `dark` or `black`. Overrides the menu. |
 | `lang=no` / `lang=is` | Date and menu in Norwegian or Icelandic. English if left out. |
 | `h12=1` | 12-hour clock, with am or pm on the date line. |
@@ -195,7 +223,7 @@ How it is hosted: the GitHub repo `mctar/clock` publishes from `main` with GitHu
   kept small, so an old tablet doesn't redraw the whole face every frame. On a 2026 laptop, a whole minute
   of seconds painting takes 1 to 8 ms of work, depending on the style, and the clock as a whole uses about
   1% of one processor core. In Renaissance, a whole twelve-hour notebook page is drawn up in under 3 ms and
-  painted in about 7 ms. The debug line (`?debug=1`) shows the work per second on the tablet itself.
+  painted in about 7 ms. Ledger is the lightest of all: about 1 ms of work a second. The debug line (`?debug=1`) shows the work per second on the tablet itself.
 - **Effects that change over time are cheap.** The gloss of fresh paint is redrawn about twelve times a
   second on the small seconds layer and every second and a half on the rest. The paper grain is one small
   image made at start. The wash is a few sweeps of an eraser over a copy of the old paint.
@@ -229,3 +257,6 @@ Everything is in `index.html`:
 - The Renaissance studies are made in `genGears`, `genSolid`, `genCompass`, `genGolden`, `genVortex`, `genSprig`,
   `genTree`, `genFeather`, `genSphere`, `genMoon`, `genStars`, `genPulley` and `genPersp`. `STUDIES` sets how likely
   each one is at each time of day, `makeStudies` plans the pen's day, and `lineOfMinute` draws the seconds ring.
+- The Ledger's sheets are set in `SHEET` (columns and rows for each ring), filled in by `makeLedger`, and coloured by
+  `daylight` on the hours ring. `sheetSVG` prints the ruled lines.
+- Which style each day gets under Daily is in `dailyStyle`.

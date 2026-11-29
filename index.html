@@ -27,6 +27,7 @@ body{background-color:#FAECE1;color:#2F2A4D;cursor:default;
 .lines svg{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible}
 #paint canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .ol{fill:none;stroke:#2F2A4D;stroke-width:1.1;stroke-linejoin:round;-webkit-transition:stroke 40s linear;transition:stroke 40s linear}
+.rr{fill:none;stroke:#C2453A;stroke-width:.45;-webkit-transition:stroke 40s linear;transition:stroke 40s linear}
 .nm{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Noto Serif','Droid Serif',serif;
  fill:#2F2A4D;fill-opacity:.82;text-anchor:middle;-webkit-transition:fill 40s linear;transition:fill 40s linear}
 #time,#date{position:absolute;left:0;width:100%;text-align:center;white-space:nowrap;line-height:1;
@@ -37,7 +38,7 @@ body{background-color:#FAECE1;color:#2F2A4D;cursor:default;
 #date{font-family:'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
  color:#6A5F80;-webkit-transition:color 40s linear,opacity .35s ease;transition:color 40s linear,opacity .35s ease}
 /* a newly chosen look settles in quickly */
-body.swift,body.swift #date,body.swift .ol,body.swift .nm{-webkit-transition-duration:1.5s;transition-duration:1.5s}
+body.swift,body.swift #date,body.swift .ol,body.swift .rr,body.swift .nm{-webkit-transition-duration:1.5s;transition-duration:1.5s}
 /* the grain of the paper, laid over everything */
 #grain{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;background-repeat:repeat}
 body.night #grain{opacity:.5}
@@ -88,15 +89,15 @@ body.plain #art{display:none}
 (function () {
 'use strict';
 
-var VERSION = '4.0 (2026-11-29)';
+var VERSION = '4.1 (2026-11-29)';
 var doc = document, win = window;
 function $(id) { return doc.getElementById(id); }
 
 /* ---------------------------------------------------------------------------------------------
    SETTINGS. All optional, added to the address. Example: index.html?lang=no&night=22-6
-     style=oil      oil, watercolour, crayon, paper (cut paper), mosaic, ink, renaissance,
-                    or daily (a different one each day of the week)
-     palette=dusk   dusk, harbour, orchard, clay, bauhaus, sumi, codex. Left out: the style's own.
+     style=oil      oil, watercolour, crayon, paper (cut paper), mosaic, ink, renaissance, ledger,
+                    or daily (a different one each day)
+     palette=dusk   dusk, harbour, orchard, clay, bauhaus, sumi, codex, ledger. Left out: the style's own.
      theme=dark     the paper: auto (light by day, dark at night), light, toned, dark or black
      h12=1          12-hour clock
      lang=en|no|is  language of the date line and the menu (English, Norwegian, Icelandic)
@@ -123,15 +124,15 @@ var LANGS = {
   en: { days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
         months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
         sep: ' ',
-        look: { oil: 'Oil', water: 'Watercolour', crayon: 'Crayon', paper: 'Cut paper', mosaic: 'Mosaic', ink: 'Ink', ren: 'Renaissance', daily: 'Daily' } },
+        look: { oil: 'Oil', water: 'Watercolour', crayon: 'Crayon', paper: 'Cut paper', mosaic: 'Mosaic', ink: 'Ink', ren: 'Renaissance', ledger: 'Ledger', daily: 'Daily' } },
   no: { days: ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'],
         months: ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'],
         sep: '. ',
-        look: { oil: 'Olje', water: 'Akvarell', crayon: 'Fargekritt', paper: 'Papirklipp', mosaic: 'Mosaikk', ink: 'Tusj', ren: 'Renessanse', daily: 'Hver dag' } },
+        look: { oil: 'Olje', water: 'Akvarell', crayon: 'Fargekritt', paper: 'Papirklipp', mosaic: 'Mosaikk', ink: 'Tusj', ren: 'Renessanse', ledger: 'Regneark', daily: 'Hver dag' } },
   is: { days: ['sunnudagur', 'mánudagur', 'þriðjudagur', 'miðvikudagur', 'fimmtudagur', 'föstudagur', 'laugardagur'],
         months: ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'],
         sep: '. ',
-        look: { oil: 'Olía', water: 'Vatnslitir', crayon: 'Vaxlitir', paper: 'Klippimynd', mosaic: 'Mósaík', ink: 'Blek', ren: 'Endurreisn', daily: 'Daglega' } }
+        look: { oil: 'Olía', water: 'Vatnslitir', crayon: 'Vaxlitir', paper: 'Klippimynd', mosaic: 'Mósaík', ink: 'Blek', ren: 'Endurreisn', ledger: 'Höfuðbók', daily: 'Daglega' } }
 };
 LANGS.nb = LANGS.no;
 
@@ -182,10 +183,19 @@ function dayNumber(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth()
      line   how strongly the outlines and the numbers show: outlines by day, by night, numbers by day, by night
      ow, no the width of the outlines and how solid the numbers are, by day and by night; po: the paint by night
    --------------------------------------------------------------------------------------------- */
-var DAILY = ['ren', 'oil', 'water', 'crayon', 'paper', 'mosaic', 'ink'];    // one style for each day of the week, Sunday first
+var MEDIA = ['oil', 'water', 'crayon', 'paper', 'mosaic', 'ink'];
+// Daily: the notebook on Sundays, the ledger on Mondays, and the six media in turn on the other days.
+function dailyStyle(now) {
+  var wd = now.getDay();
+  if (wd === 0) return 'ren';
+  if (wd === 1) return 'ledger';
+  var w = Math.floor((dayNumber(now) + 4) / 7);                    // weeks since the Sunday before 1 January 1970
+  return MEDIA[(w * 5 + wd - 2) % 6];
+}
 var STYLE_ALIAS = { watercolour: 'water', watercolor: 'water', akvarell: 'water', cutpaper: 'paper', 'cut-paper': 'paper', collage: 'paper',
-                    renaissance: 'ren', renessanse: 'ren', endurreisn: 'ren' };
-var PAL_ORDER = ['dusk', 'harbour', 'orchard', 'clay', 'bauhaus', 'sumi', 'codex'];
+                    renaissance: 'ren', renessanse: 'ren', endurreisn: 'ren',
+                    spreadsheet: 'ledger', excel: 'ledger', regneark: 'ledger', hovedbok: 'ledger', 'höfuðbók': 'ledger', hofudbok: 'ledger' };
+var PAL_ORDER = ['dusk', 'harbour', 'orchard', 'clay', 'bauhaus', 'sumi', 'codex', 'ledger'];
 var PALETTES = {
   dusk:    { p: [[259, 46, 33], [255, 40, 52], [318, 26, 70], [36, 78, 56], [42, 62, 86]] },
   harbour: { p: [[214, 50, 24], [204, 32, 44], [172, 30, 46], [12, 66, 60], [40, 46, 82]] },
@@ -194,7 +204,9 @@ var PALETTES = {
   bauhaus: { p: [[228, 24, 16], [218, 72, 40], [4, 74, 50], [46, 90, 56], [40, 16, 78]] },
   sumi:    { p: [[225, 10, 13], [225, 8, 29], [225, 6, 47], [220, 6, 66], [6, 74, 50]], w: [1.25, 1.15, 1, 1.05, 0.1] },
   // iron-gall ink, sepia, red chalk, ochre, white chalk
-  codex:   { p: [[24, 38, 15], [27, 40, 33], [11, 62, 46], [37, 56, 62], [42, 36, 92]] }
+  codex:   { p: [[24, 38, 15], [27, 40, 33], [11, 62, 46], [37, 56, 62], [42, 36, 92]] },
+  // bottle green, ledger green, sage, straw, cream: a colour scale from a spreadsheet, on ledger paper
+  ledger:  { p: [[162, 46, 17], [150, 44, 30], [128, 24, 47], [66, 34, 66], [50, 58, 86]] }
 };
 var STYLES = {
   oil:    { pal: 'dusk',    paper: 'linen',  comp: 0, sheen: 0.5,  rim: [0.16, 2.0], ghost: 0.09, gran: 0, seal: 0, wob: [2.4, 1.2], kn: 6,
@@ -211,7 +223,10 @@ var STYLES = {
             line: [0.346, 0.212, 0.416, 0.462], ow: [0.8, 0.8], no: [0.9, 0.9],  po: 0.95 },
   // no fields and no numbers: a polymath's notebook (see RENAISSANCE below)
   ren:    { pal: 'codex',   paper: 'laid',   comp: 0, sheen: 0.55, rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
-            line: [0, 0, 0, 0],               ow: [0, 0],     no: [0, 0],      po: 1 }
+            line: [0, 0, 0, 0],               ow: [0, 0],     no: [0, 0],      po: 1 },
+  // a ruled sheet filled in by the book, the same every day (see LEDGER below). Its gloss is the cursor.
+  ledger: { pal: 'ledger',  paper: 'smooth', comp: 0, sheen: 1,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
+            line: [0.34, 0.26, 0, 0],         ow: [0.35, 0.35], no: [0, 0],    po: 1 }
 };
 // The papers that go with each palette, as [paper, digits, date, lines]: by day (and the Paper setting), and by night
 // (and the Dark setting). lines: the colour outlines and numbers are mixed from, as strongly as the style says.
@@ -223,7 +238,8 @@ var PAPERS = {
   clay:    { day: ['#EEE9E0', '#342D26', '#786E64', '#3C2B1B'], toned: '#CFC0AA', night: ['#201D1A', '#E8E1D5', '#958B7F', '#EFDFCF'] },
   bauhaus: { day: ['#F3EEE5', '#1D2230', '#6C6862', '#2D2010'], toned: '#CBC6BD', night: ['#1A1C22', '#E7E3DB', '#8D8984', '#DCE3FA'] },
   sumi:    { day: ['#F3EEE4', '#1A1A1A', '#79736B', '#23180B'], toned: '#C7C3BA', night: ['#232120', '#E7E2D9', '#8D877F', '#E9E2D3'] },
-  codex:   { day: ['#F2E8D5', '#2B2219', '#7C6C58', '#2B2219'], toned: '#CDB894', night: ['#1C2533', '#ECE6DA', '#8E98A8', '#DCE2EC'] }
+  codex:   { day: ['#F2E8D5', '#2B2219', '#7C6C58', '#2B2219'], toned: '#CDB894', night: ['#1C2533', '#ECE6DA', '#8E98A8', '#DCE2EC'] },
+  ledger:  { day: ['#EEF2E7', '#1E2A23', '#66736B', '#2D6A4F'], toned: '#BFC9B9', night: ['#141C18', '#E2E8E0', '#86948B', '#BFE6D0'] }
 };
 var TONES = ['auto', 'paper', 'toned', 'dark', 'black'];
 function normStyle(v) { v = String(v || '').toLowerCase(); v = STYLE_ALIAS[v] || v; return (STYLES[v] || v === 'daily') ? v : null; }
@@ -262,7 +278,7 @@ function toneFor(now) {
   return (a > b ? (m >= a || m < b) : (m >= a && m < b)) ? 'dark' : 'paper';
 }
 function lookFor(now) {
-  var s = LOOK.style === 'daily' ? DAILY[now.getDay()] : LOOK.style;
+  var s = LOOK.style === 'daily' ? dailyStyle(now) : LOOK.style;
   return { style: s, pal: LOOK.pal || STYLES[s].pal, tone: toneFor(now) };
 }
 
@@ -293,11 +309,11 @@ var FAST = { el: $('fast'), wet: $('fastWet'), wash: $('fastWash'), ctx: null, w
 
 var RINGS = [
   { name: 'hours',   ri: 150, ro: 194, split: 0.6,  cv: SLOW, lines: $('lines0'), salt: 0x51ed27, period: 'half', secs: 43200,
-    rate: 1 / 3,   gap: 20 / 43200, back: 300 / 43200, dry: 900, bs: 1.15, sw: 0.78, tile: 6.6, pw: 0.8,  xh: 2.4 },
+    rate: 1 / 3,   gap: 20 / 43200, back: 300 / 43200, dry: 900, bs: 1.15, sw: 0.78, tile: 6.6, pw: 1.05, xh: 2.4 },
   { name: 'minutes', ri: 113, ro: 146, split: 0.35, cv: SLOW, lines: $('lines1'), salt: 0x2b7e15, period: 'hour', secs: 3600,
-    rate: 1 / 2.5, gap: 3 / 3600,   back: 60 / 3600,  dry: 100, bs: 1,    sw: 0.55, tile: 5.8, pw: 0.68, xh: 2 },
+    rate: 1 / 2.5, gap: 3 / 3600,   back: 60 / 3600,  dry: 100, bs: 1,    sw: 0.55, tile: 5.8, pw: 0.9,  xh: 2 },
   { name: 'seconds', ri: 87,  ro: 109, split: 0,    cv: FAST, lines: $('lines2'), salt: 0x7f4a7c, period: 'minute', secs: 60,
-    rate: 1,       gap: 0.5 / 60,   back: 1.5 / 60,  dry: 9,   bs: 0.85, sw: 0.3,  tile: 4.8, pw: 0.62, xh: 3 }
+    rate: 1,       gap: 0.5 / 60,   back: 1.5 / 60,  dry: 9,   bs: 0.85, sw: 0.3,  tile: 4.8, pw: 0.8,  xh: 3 }
 ];
 // rate: how fast a ring catches up when it is behind (rings per second); gap: how far behind before it catches up
 // with a flourish; back: how far the clock may go back before the ring is painted over again.
@@ -350,6 +366,7 @@ function weightsFor(hour, pal) {
 // each field's brushwork, so a different style or palette never changes the shapes.
 function makeRing(R, seed, weightsAt, look, hourAt) {
   if (look.style === 'ren') return makeStudies(R, seed, look, hourAt || function () { return 12; });
+  if (look.style === 'ledger') return makeLedger(R, look, hourAt || function (k) { return k; });
   var rnd = rng(seed), cr = rng(seed ^ 0x5bd1e995), k, ws = [], tot = 0, wd = R.ro - R.ri;
   for (k = 0; k < K; k++) { var w = 0.84 + rnd() * 0.32; ws.push(w); tot += w; }
   var B = [], acc = 0;
@@ -1276,24 +1293,24 @@ function mainMarks(T, C, R, st) {
       if (m) out.push(m);
     }
   }
-  add(S.con, 0.3, [C.sep], C.dk ? 0.3 : 0.42, 0.85, 0.05, function (l) { return l * 0.4 + 1.2; });
-  add(S.ink, R.pw, C.ink, 1, 0.42, 0.13, function (l) { return l + 2.5; });
+  add(S.con, 0.36, [C.sep], C.dk ? 0.34 : 0.48, 0.85, 0.05, function (l) { return l * 0.4 + 1.2; });
+  add(S.ink, R.pw, C.ink, 1, 0.46, 0.13, function (l) { return l + 2.5; });
   add(S.det, R.pw * 0.62, C.ink, 1, 0.5, 0.1, function (l) { return l * 0.9 + 1.5; });
   return out;
 }
 function hatchMarks(T, C, R, st, B) {
   var out = [], S = T.S;
   for (var i = 0; i < S.hat.length; i++) {
-    var m = hatchOf(mapPts(T.F, S.hat[i].p, T.du), S.hat[i].g * (R.name === 'hours' ? 1 : 0.9), C.ink, C.dk ? 0.75 : 0.82, R.pw * 0.45, B, st);
+    var m = hatchOf(mapPts(T.F, S.hat[i].p, T.du), S.hat[i].g * (R.name === 'hours' ? 1 : 0.9), C.ink, C.dk ? 0.75 : 0.82, R.pw * 0.42, B, st);
     if (m) out.push(m);
   }
   return out;
 }
 function finishMarks(T, C, R, st, B) {
   var out = [], S = T.S, i;
-  for (i = 0; i < S.tint.length && i < 2; i++) if (B() < 0.7) chalkOf(mapPts(T.F, S.tint[i].p, T.du), S.tint[i].c ? C.wash : C.acc, R.pw * 1.3, C.dk ? 0.34 : 0.36, 0.42, B, st, out);
+  for (i = 0; i < S.tint.length && i < 2; i++) if (B() < 0.7) chalkOf(mapPts(T.F, S.tint[i].p, T.du), S.tint[i].c ? C.wash : C.acc, R.pw, C.dk ? 0.34 : 0.36, 0.42, B, st, out);
   // white chalk where the light falls: on toned paper it lifts the drawing; on dark paper the lines are chalk already
-  if (C.toned || C.dk) for (i = 0; i < S.hi.length && i < (C.dk ? 1 : 2); i++) if (!C.dk || B() < 0.5) chalkOf(mapPts(T.F, S.hi[i], T.du), C.chalk, R.pw * 1.1, C.dk ? 0.26 : 0.5, 0.45, B, st, out);
+  if (C.toned || C.dk) for (i = 0; i < S.hi.length && i < (C.dk ? 1 : 2); i++) if (!C.dk || B() < 0.5) chalkOf(mapPts(T.F, S.hi[i], T.du), C.chalk, R.pw * 0.85, C.dk ? 0.26 : 0.5, 0.45, B, st, out);
   for (i = 0; i < T.notes.length; i++) {
     var m = penOf(mapPts(T.F, T.notes[i], 0), R.pw * 0.55, C.ink, 1, 0.5, 0.03, function (l) { return l * 0.7 + 1.6; }, st, 0.3);
     if (m) out.push(m);
@@ -1313,7 +1330,7 @@ function guideMarks(R, C, st) {
   for (var e = 0; e < 2; e++) {
     var r = e ? R.ro - 0.9 : R.ri + 0.9, pts = [];
     for (var q = 0; q <= 120; q++) { var a = -Math.PI / 2 + q / 120 * 2 * Math.PI; pts.push(200 + r * Math.cos(a), 200 + r * Math.sin(a)); }
-    out.push(penOf(pts, 0.28, [C.sep], C.dk ? 0.24 : 0.32, 0.9, 0.03, function (l) { return l; }, st));
+    out.push(penOf(pts, 0.34, [C.sep], C.dk ? 0.28 : 0.38, 0.9, 0.03, function (l) { return l; }, st));
   }
   return out;
 }
@@ -1415,6 +1432,80 @@ function lineOfMinute(R, B, C, ring, st, hour) {
 }
 
 /* ---------------------------------------------------------------------------------------------
+   LEDGER. The opposite of the notebook: nothing is left to chance. Each ring is a ruled sheet, its columns going
+   clockwise from a red double rule at twelve and its rows going inwards, and the clerk fills it in by the book, one
+   cell at a time: down the column, then on to the next. A cell is entered the moment its time is up, with its time
+   written in it and the colour a fixed rule gives it, as a spreadsheet's conditional formatting does. The cursor
+   waits on the cell being worked on. There are no dice: the sheet is the same at the same time every day.
+     hours    12 columns of 4 rows: a column for each hour, a cell for each quarter
+     minutes  20 columns of 3 rows: a cell for each minute
+     seconds  30 columns of 2 rows: a cell for each second
+   The rule: on the hours ring the colour follows the light of the day, from the palette's first paint at one in the
+   night to its last at one in the afternoon. On the other rings it goes from the first paint to the last over the ring.
+   --------------------------------------------------------------------------------------------- */
+var M_CELL = 10;
+var SHEET = { hours: [4, 12], minutes: [3, 20], seconds: [2, 30] };
+var SANS = "'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif";
+var GUTTER = 0.45, SEAM = 1.7;               // the paper left between cells, and either side of the red rule
+function hslRGB(h, s, l) {
+  h = (((h % 360) + 360) % 360) / 360; s /= 100; l /= 100;
+  var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q, out = [];
+  for (var i = 0; i < 3; i++) {
+    var t = h + (1 - i) / 3;
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    out.push(255 * (t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p));
+  }
+  return out;
+}
+// The colour scale: v from 0 to 1 runs through the five paints in order, mixing neighbours in between.
+function scaleOf(stops, v) {
+  var x = clamp01(v) * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(x)), t = x - i, a = stops[i], b = stops[i + 1];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+function daylight(h) { return (1 + Math.cos((h - 13) / 24 * 2 * Math.PI)) / 2; }
+
+function makeLedger(R, look, hourAt) {
+  var d = SHEET[R.name], nr = d[0], nc = d[1], N = nr * nc, rh = (R.ro - R.ri) / nr, stops = [], cells = [], i;
+  var ring = { fields: [], lo: 0, key: 0, look: look, sheet: { n: N, cells: cells } }, ink = hexRGB(paperFor(look.pal, 'paper').ink);
+  for (i = 0; i < 5; i++) { var pc = paintOf(look, i); stops.push(hslRGB(pc[0], pc[1], pc[2])); }
+  // how much of the scale is used: on light paper the palest paint would vanish, on dark paper the darkest
+  var lo = isDark(look.tone) ? 0.1 : 0, hi = look.tone === 'paper' ? 0.86 : 1;
+  for (i = 0; i < N; i++) {
+    var col = Math.floor(i / nr), row = i % nr, a0 = -Math.PI / 2 + col / nc * 2 * Math.PI, a1 = a0 + 2 * Math.PI / nc;
+    var r1 = R.ro - row * rh, r0 = r1 - rh, rm = (r0 + r1) / 2, am = (a0 + a1) / 2, v, txt;
+    if (R.period === 'half') {
+      var hh = hourAt(col), mm = row * 15;
+      v = daylight(hh + (mm + 7.5) / 60);
+      txt = (CFG.h12 ? (hh % 12 === 0 ? 12 : hh % 12) : hh) + ':' + pad2(mm);
+    } else { v = i / (N - 1); txt = pad2(i); }
+    var rgb = scaleOf(stops, lo + (hi - lo) * v), Y = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+    var rot = am + Math.PI / 2;
+    if (rot > Math.PI / 2 + 1e-6 && rot < 3 * Math.PI / 2 - 1e-6) rot -= Math.PI;     // the writing never stands on its head
+    var m = { kind: M_CELL, k: 0, n: 1, clip: 2, ta: 0, tb: 1,
+              a0: a0 + (col ? GUTTER : SEAM) / rm, a1: a1 - (col < nc - 1 ? GUTTER : SEAM) / rm, r0: r0 + GUTTER, r1: r1 - GUTTER,
+              col: 'rgb(' + Math.round(rgb[0]) + ',' + Math.round(rgb[1]) + ',' + Math.round(rgb[2]) + ')', txt: txt,
+              tc: Y < 0.5 ? 'rgba(255,255,255,0.9)' : 'rgba(' + ink[0] + ',' + ink[1] + ',' + ink[2] + ',0.84)',
+              tx: 200 + rm * Math.cos(am), ty: 200 + rm * Math.sin(am), rot: rot, fs: 5.3 };
+    var w1 = (i + 1) / N;
+    ring.fields.push({ w0: w1 - 1e-7, w1: w1, marks: [m], nm: 0, fx: [], fy: [], sx: [], sy: [] });
+    cells.push([a0, a1, r0, r1]);
+  }
+  return ring;
+}
+// The printed sheet: rows, columns, and the red double rule where it begins, running on across the gaps between rings.
+function sheetSVG(R) {
+  var d = SHEET[R.name], nr = d[0], nc = d[1], rh = (R.ro - R.ri) / nr, h = [], p = '', q, a;
+  function xy(an, rr) { return (200 + rr * Math.cos(an)).toFixed(2) + ',' + (200 + rr * Math.sin(an)).toFixed(2); }
+  for (q = 0; q <= nr; q++) h.push('<circle class="ol" cx="200" cy="200" r="' + (R.ri + q * rh).toFixed(2) + '"/>');
+  for (q = 1; q < nc; q++) { a = -Math.PI / 2 + q / nc * 2 * Math.PI; p += 'M' + xy(a, R.ri) + 'L' + xy(a, R.ro); }
+  h.push('<path class="ol" d="' + p + '"/>');
+  p = '';
+  for (q = -1; q <= 1; q += 2) p += 'M' + (200 + q * 0.75).toFixed(2) + ',' + (200 - R.ri + 2).toFixed(2) + 'V' + (200 - R.ro - 2).toFixed(2);
+  h.push('<path class="rr" d="' + p + '"/>');
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' + h.join('') + '</svg>';
+}
+
+/* ---------------------------------------------------------------------------------------------
    DRAWING THE MARKS. Positions are in the 400 box; CUR is the layer being painted on.
    --------------------------------------------------------------------------------------------- */
 var CUR = SLOW, PX = 0, PY = 0, QX = 0, QY = 0, drawn = 0;
@@ -1451,6 +1542,7 @@ function drawMark(c, f, m, ta, tb) {
     case M_FINISH: drawFinish(c, f, m); break;
     case M_PEN: drawPen(c, m, ta); break;
     case M_HATCH: drawHatch(c, m, ta); break;
+    case M_CELL: drawCell(c, m); break;
   }
   drawn++;
 }
@@ -1589,7 +1681,7 @@ function drawPen(c, m, ta) {
   var dx = m.px[i1] - m.px[i0], dy = m.py[i1] - m.py[i0], nib = Math.abs(Math.sin(Math.atan2(dy, dx) - NIB));
   var s = (i0 + i1) / 2 * m.len / (m.px.length - 1), env = Math.max(0, Math.min(1, s / 2.2, (m.len - s) / 3.2));
   var lw = m.w * (m.thin + (1 - m.thin) * nib) * (0.5 + 0.5 * env) * k;
-  c.lineWidth = lw < 0.7 ? 0.7 : lw;
+  c.lineWidth = lw < 0.8 ? 0.8 : lw;
   c.strokeStyle = m.cs[Math.min(m.cs.length - 1, Math.floor((s % m.dip) / m.dip * m.cs.length))];
   c.globalAlpha = m.a; c.lineCap = m.a < 0.99 ? 'butt' : 'round';
   c.beginPath(); c.moveTo(cx(m.px[i0]), cy(m.py[i0]));
@@ -1604,6 +1696,28 @@ function drawHatch(c, m, ta) {
   c.lineWidth = Math.max(0.6, m.w * k); c.beginPath(); c.moveTo(cx(x0), cy(y0)); c.lineTo(cx(xm), cy(ym)); c.stroke();
   c.lineWidth = Math.max(0.5, m.w * 0.55 * k); c.beginPath(); c.moveTo(cx(xm), cy(ym)); c.lineTo(cx(x1), cy(y1)); c.stroke();
   c.globalAlpha = 1;
+}
+
+// A cell entered: its colour up to the gutters, and its time written across it.
+function drawCell(c, m) {
+  var k = CUR.k, o = CUR.half * k;
+  c.fillStyle = m.col; c.beginPath(); c.arc(o, o, m.r1 * k, m.a0, m.a1, false); c.arc(o, o, m.r0 * k, m.a1, m.a0, true); c.closePath(); c.fill();
+  c.save(); c.translate(cx(m.tx), cy(m.ty)); c.rotate(m.rot);
+  c.fillStyle = m.tc; c.font = '500 ' + (m.fs * k).toFixed(1) + 'px ' + SANS; c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.fillText(m.txt, 0, 0.3 * k);
+  c.restore();
+}
+// The cursor on the cell being worked on, with the small square handle at its corner, as in a spreadsheet.
+function drawCursor(R, c) {
+  var S = R.ring.sheet, i = Math.min(S.n - 1, Math.floor(R.shown * S.n + 1e-9)), q = S.cells[i], k = CUR.k, o = CUR.half * k;
+  var pp = paperFor(applied.pal, applied.tone), P0 = PALETTES[applied.pal].p[0], sel = isDark(applied.tone) ? pp.ink : hsl(P0[0], P0[1], P0[2]);
+  c.globalAlpha = 1; c.lineJoin = 'miter'; c.strokeStyle = sel; c.lineWidth = 1.15 * k;
+  c.beginPath(); c.arc(o, o, q[3] * k, q[0], q[1], false); c.arc(o, o, q[2] * k, q[1], q[0], true); c.closePath(); c.stroke();
+  var s = 1.25 * k, b = 0.55 * k;
+  c.save(); c.translate(cx(200 + q[2] * Math.cos(q[1])), cy(200 + q[2] * Math.sin(q[1]))); c.rotate(q[1] + Math.PI / 2);
+  c.fillStyle = pp.bg; c.fillRect(-s - b, -s - b, 2 * (s + b), 2 * (s + b));
+  c.fillStyle = sel; c.fillRect(-s, -s, 2 * s, 2 * s);
+  c.restore();
 }
 
 function scaleRing(R) {
@@ -1725,13 +1839,24 @@ function drawWetInk(R, c, A) {
   if (tip) {
     var ti = Math.min(tip.px.length - 1, tip.k * tip.g);
     c.globalAlpha = A; c.fillStyle = tip.cs[0];
-    c.beginPath(); c.arc(cx(tip.px[ti]), cy(tip.py[ti]), Math.max(1.1, tip.w * 1.25 * k), 0, 2 * Math.PI); c.fill();
+    c.beginPath(); c.arc(cx(tip.px[ti]), cy(tip.py[ti]), Math.max(1.1, tip.w * 1.1 * k), 0, 2 * Math.PI); c.fill();
   }
   c.globalAlpha = 1;
 }
 function updateWet(cv) {
-  var c = cv.wctx, t = ms();
-  if (!c || cv.wet.width < 2 || t - cv.wetAt < cv.wetEvery) return;
+  var c = cv.wctx, t = ms(), i, R;
+  if (!c || cv.wet.width < 2) return;
+  if (applied.style === 'ledger') {                               // the ledger's cursor, drawn again only when it moves
+    var sig = applied.tone + applied.pal;
+    for (i = 0; i < RINGS.length; i++) { R = RINGS[i]; if (R.cv === cv && R.ring && R.ring.sheet) sig += ',' + Math.floor(R.shown * R.ring.sheet.n + 1e-9); }
+    if (sig === cv.sig && cv.wetAt) return;
+    cv.sig = sig; cv.wetAt = t;
+    c.clearRect(0, 0, cv.wet.width, cv.wet.height);
+    CUR = cv;
+    for (i = 0; i < RINGS.length; i++) { R = RINGS[i]; if (R.cv === cv && R.ring && R.ring.sheet) drawCursor(R, c); }
+    return;
+  }
+  if (t - cv.wetAt < cv.wetEvery) return;
   cv.wetAt = t;
   c.clearRect(0, 0, cv.wet.width, cv.wet.height);
   CUR = cv;
@@ -1781,7 +1906,7 @@ function sweepStep(cv) {
   var sw = cv.sweep;
   if (!sw) return;
   var w = cv.wash, wc = w.width > 1 ? w.getContext('2d') : null, q = (ms() - sw.t0) / cv.sweepMs;
-  var SOFT = 0.75, STAIN = 0.1, front = Math.min(1, q) * (2 * Math.PI + SOFT);
+  var hard = applied.style === 'ledger', SOFT = hard ? 0.05 : 0.75, STAIN = hard ? 0 : 0.1, front = Math.min(1, q) * (2 * Math.PI + SOFT);   // the ledger is wiped clean
   if (wc && front > sw.last) {
     var a = 1 - Math.pow(STAIN, Math.min(1, (front - sw.last) / SOFT)), m = cv.half * cv.k;
     var from = Math.max(0, sw.last - SOFT), to = Math.min(2 * Math.PI, front);
@@ -1862,6 +1987,7 @@ var S = 0, lastTime = '', lastDate = '', night = null, applied = { style: null, 
 
 function drawLines(R) {
   if (R.ring.look.style === 'ren') { R.lines.innerHTML = ''; return; }   // the notebook has no printed lines
+  if (R.ring.sheet) { R.lines.innerHTML = sheetSVG(R); return; }        // the ledger has its ruled sheet
   var h = [], i, q, F = R.ring.fields;
   function xy(a, rr) { return (200 + rr * Math.cos(a)).toFixed(1) + ',' + (200 + rr * Math.sin(a)).toFixed(1); }
   for (i = 0; i < F.length; i++) {
@@ -1954,6 +2080,7 @@ function applyTheme() {
   lookEl.textContent = 'body{background-color:' + pp.bg + ';color:' + pp.ink + '}#date{color:' + pp.sub + '}' +
     '.ol{stroke:' + mixHex(pp.bg, pp.lc, ln[n]) + ';stroke-width:' + sty.ow[n] + '}' +
     '.nm{fill:' + mixHex(pp.bg, pp.lc, ln[2 + n]) + ';fill-opacity:' + sty.no[n] + '}#paint{opacity:' + (n ? sty.po : 1) + '}' +
+    '.rr{stroke:' + mixHex(pp.bg, n ? '#F0877A' : '#C2453A', 0.92) + '}' +
     '.tn.sel{box-shadow:0 0 0 .14em ' + pp.bg + ',0 0 0 .25em ' + pp.ink + '}';
   var meta = doc.querySelector('meta[name=theme-color]');
   if (meta) meta.setAttribute('content', pp.bg);
@@ -1979,7 +2106,7 @@ function checkLook(now, swift) {
   }
   if (palChanged) paintTones();
   if (menuOn) markMenu();
-  return darkChanged && !styleChanged && L.style === 'ren' ? 2 : 1;   // the pen draws in chalk on dark paper
+  return darkChanged && !styleChanged && (L.style === 'ren' || L.style === 'ledger') ? 2 : 1;   // the pen draws in chalk on dark paper; the ledger shifts its scale
 }
 function setClass(el, c, on) {
   var has = (' ' + el.className + ' ').indexOf(' ' + c + ' ') >= 0;
@@ -2033,7 +2160,7 @@ function paintTones() {
   }
 }
 function buildMenu() {
-  var W = CFG.lang.look, rows = [['oil', 'water', 'crayon'], ['paper', 'mosaic', 'ink'], ['ren', 'daily']], h = '', i, j;
+  var W = CFG.lang.look, rows = [['oil', 'water', 'crayon'], ['paper', 'mosaic', 'ink'], ['ren', 'ledger', 'daily']], h = '', i, j;
   for (i = 0; i < rows.length; i++) {
     h += '<div class="ro">';
     for (j = 0; j < rows[i].length; j++) h += '<button class="op" type="button" data-s="' + rows[i][j] + '">' + W[rows[i][j]] + '</button>';
@@ -2127,7 +2254,7 @@ function tick() {
   lastWork = t; lastTick = Date.now();
   var now = clockNow();
   try {
-    // when the paper turns dark or light by itself, the notebook is drawn again halfway through the paper's slow fade
+    // when the paper turns dark or light by itself, the notebook and the ledger are drawn again halfway through the paper's slow fade
     if (checkLook(now, false) === 2) redrawAt = t + 20000;
     if (redrawAt && t >= redrawAt) { redrawAt = 0; restart(); }
     setText(now); drift(now); daily(now);
