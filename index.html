@@ -28,6 +28,8 @@ body{background-color:#FAECE1;color:#2F2A4D;cursor:default;
 #paint canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
 .ol{fill:none;stroke:#2F2A4D;stroke-width:1.1;stroke-linejoin:round;-webkit-transition:stroke 40s linear;transition:stroke 40s linear}
 .rr{fill:none;stroke:#C2453A;stroke-width:.45;-webkit-transition:stroke 40s linear;transition:stroke 40s linear}
+.fr{fill:none;stroke:#2F2A4D;stroke-width:.6;stroke-linejoin:round;-webkit-transition:stroke 40s linear;transition:stroke 40s linear}
+.dt{stroke-linecap:round}
 .nm{font-family:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,'Noto Serif','Droid Serif',serif;
  fill:#2F2A4D;fill-opacity:.82;text-anchor:middle;-webkit-transition:fill 40s linear;transition:fill 40s linear}
 #time,#date{position:absolute;left:0;width:100%;text-align:center;white-space:nowrap;line-height:1;
@@ -38,7 +40,7 @@ body{background-color:#FAECE1;color:#2F2A4D;cursor:default;
 #date{font-family:'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif;font-weight:600;letter-spacing:.14em;text-transform:uppercase;
  color:#6A5F80;-webkit-transition:color 40s linear,opacity .35s ease;transition:color 40s linear,opacity .35s ease}
 /* a newly chosen look settles in quickly */
-body.swift,body.swift #date,body.swift .ol,body.swift .rr,body.swift .nm{-webkit-transition-duration:1.5s;transition-duration:1.5s}
+body.swift,body.swift #date,body.swift .ol,body.swift .rr,body.swift .fr,body.swift .nm{-webkit-transition-duration:1.5s;transition-duration:1.5s}
 /* the grain of the paper, laid over everything */
 #grain{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none;background-repeat:repeat}
 body.night #grain{opacity:.5}
@@ -51,20 +53,31 @@ body.menu #time,body.menu #date{opacity:0}
 #disc{position:absolute;display:table;text-align:center}
 #disc>div{display:table-cell;vertical-align:middle}
 .ro{white-space:nowrap}
-.op{display:inline-block;margin:0;border:0;background:none;padding:.55em .5em .2em;color:inherit;opacity:.5;cursor:pointer;outline:0;
- font:600 1em/1 'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;
+.op{display:inline-block;margin:0;border:0;background:none;padding:.6em .46em .2em;color:inherit;opacity:.5;cursor:pointer;outline:0;
+ font:600 1em/1 'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif;letter-spacing:.09em;text-transform:uppercase;
  -webkit-appearance:none;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-transition:opacity .25s;transition:opacity .25s}
 .op:after{content:'';display:block;width:.3em;height:.3em;border-radius:50%;margin:.45em auto 0;background:transparent}
 .op.sel{opacity:1}
 .op.sel:after{background:currentColor}
-#mPal{margin-top:.9em}
-.sw{display:inline-block;width:2.2em;height:2.2em;margin:0 .17em;border-radius:50%;cursor:pointer;vertical-align:middle;
+/* two pages, one for the styles and one for the colours, as high as each other so that the tabs stay where they are */
+#mTabs{margin-bottom:.3em}
+.tb{display:inline-block;margin:0 .55em;border:0;border-bottom:.13em solid transparent;background:none;padding:.95em .5em .5em;color:inherit;opacity:.5;cursor:pointer;outline:0;
+ font:600 .88em/1 'Avenir Next','Helvetica Neue',Helvetica,Roboto,Arial,sans-serif;letter-spacing:.14em;text-transform:uppercase;border-radius:0;
+ -webkit-appearance:none;-webkit-tap-highlight-color:rgba(0,0,0,0);-webkit-transition:opacity .25s;transition:opacity .25s}
+.tb.sel{opacity:1;border-bottom-color:currentColor}
+#mStyle,#mCol{height:13em}
+#mCol{display:none}
+#menu.two #mStyle{display:none}
+#menu.two #mCol{display:block}
+#mPal{padding-top:.5em}
+#mPal .ro{margin-bottom:.4em}
+.sw{display:inline-block;width:2.65em;height:2.65em;margin:0 .32em;border-radius:50%;cursor:pointer;vertical-align:middle;
  -webkit-transition:box-shadow .25s;transition:box-shadow .25s}
 .sw.sel{box-shadow:0 0 0 .11em currentColor}
 .sw canvas,.tn canvas{width:100%;height:100%;display:block}
 /* the papers, light to black. The chosen one gets a ring, set with the colours of the look */
-#mTone{margin-top:1.05em}
-.tn{display:inline-block;width:1.35em;height:1.35em;margin:0 .36em;border-radius:50%;cursor:pointer;vertical-align:middle;
+#mTone{margin-top:1em}
+.tn{display:inline-block;width:1.9em;height:1.9em;margin:0 .42em;border-radius:50%;cursor:pointer;vertical-align:middle;
  -webkit-transition:box-shadow .25s;transition:box-shadow .25s}
 /* while starting up, nothing fades */
 body.boot,body.boot *{-webkit-transition:none!important;transition:none!important}
@@ -81,7 +94,7 @@ body.plain #art{display:none}
   <div id="paint"><canvas id="slow"></canvas><canvas id="slowWet"></canvas><canvas id="slowWash"></canvas><canvas id="fast"></canvas><canvas id="fastWet"></canvas><canvas id="fastWash"></canvas></div>
  </div>
  <div id="time"><span></span></div><div id="date"><span></span></div>
- <div id="menu"><div id="disc"><div><div id="mStyle"></div><div id="mPal"></div><div id="mTone"></div></div></div></div>
+ <div id="menu"><div id="disc"><div><div id="mTabs"></div><div id="mStyle"></div><div id="mCol"><div id="mPal"></div><div id="mTone"></div></div></div></div></div>
 </div></div>
 <div id="grain"></div>
 <div id="debug"></div>
@@ -89,15 +102,16 @@ body.plain #art{display:none}
 (function () {
 'use strict';
 
-var VERSION = '4.1 (2026-11-29)';
+var VERSION = '5.0 (2026-11-30)';
 var doc = document, win = window;
 function $(id) { return doc.getElementById(id); }
 
 /* ---------------------------------------------------------------------------------------------
    SETTINGS. All optional, added to the address. Example: index.html?lang=no&night=22-6
-     style=oil      oil, watercolour, crayon, paper (cut paper), mosaic, ink, renaissance, ledger,
-                    or daily (a different one each day)
-     palette=dusk   dusk, harbour, orchard, clay, bauhaus, sumi, codex, ledger. Left out: the style's own.
+     style=oil      oil, watercolour, crayon, paper (cut paper), mosaic, ink, renaissance, ledger, knit,
+                    woodcut, almanac, moss, relay (a different one each hour) or daily (a different one each day)
+     palette=dusk   dusk, harbour, orchard, clay, bauhaus, sumi, codex, ledger, lopi, ember, sky, moss.
+                    Left out: the style's own.
      theme=dark     the paper: auto (light by day, dark at night), light, toned, dark or black
      h12=1          12-hour clock
      lang=en|no|is  language of the date line and the menu (English, Norwegian, Icelandic)
@@ -105,10 +119,11 @@ function $(id) { return doc.getElementById(id); }
      night=22-7     when auto goes dark (also 21:30-6:45). night=off keeps it light.
      fps=25         how often the seconds ring is painted, per second (5 to 60). Lower it for a weak tablet.
      at=14:59:30    start at another time (to try it out)
+     on=2026-06-21  start on another date, or on=06-21 for this year (to try it out)
      speed=60       let time run faster (to try it out)
      debug=1        show a small status line
    Style, palette and paper can also be chosen on the clock: tap the digits. That choice is kept on the device,
-   but a style, palette or theme in the address wins.
+   but a style, palette or theme in the address wins. Where the clock hangs goes after a #: see THE PLACE.
    --------------------------------------------------------------------------------------------- */
 var Q = {};
 (function () {
@@ -124,15 +139,18 @@ var LANGS = {
   en: { days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
         months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
         sep: ' ',
-        look: { oil: 'Oil', water: 'Watercolour', crayon: 'Crayon', paper: 'Cut paper', mosaic: 'Mosaic', ink: 'Ink', ren: 'Renaissance', ledger: 'Ledger', daily: 'Daily' } },
+        look: { oil: 'Oil', water: 'Watercolour', crayon: 'Crayon', paper: 'Cut paper', mosaic: 'Mosaic', ink: 'Ink', ren: 'Renaissance', ledger: 'Ledger',
+                knit: 'Knit', wood: 'Woodcut', almanac: 'Almanac', moss: 'Moss', relay: 'Relay', daily: 'Daily' }, tabs: ['Styles', 'Colours'] },
   no: { days: ['søndag', 'mandag', 'tirsdag', 'onsdag', 'torsdag', 'fredag', 'lørdag'],
         months: ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'],
         sep: '. ',
-        look: { oil: 'Olje', water: 'Akvarell', crayon: 'Fargekritt', paper: 'Papirklipp', mosaic: 'Mosaikk', ink: 'Tusj', ren: 'Renessanse', ledger: 'Regneark', daily: 'Hver dag' } },
+        look: { oil: 'Olje', water: 'Akvarell', crayon: 'Fargekritt', paper: 'Papirklipp', mosaic: 'Mosaikk', ink: 'Tusj', ren: 'Renessanse', ledger: 'Regneark',
+                knit: 'Strikk', wood: 'Tresnitt', almanac: 'Almanakk', moss: 'Mose', relay: 'Stafett', daily: 'Hver dag' }, tabs: ['Stiler', 'Farger'] },
   is: { days: ['sunnudagur', 'mánudagur', 'þriðjudagur', 'miðvikudagur', 'fimmtudagur', 'föstudagur', 'laugardagur'],
         months: ['janúar', 'febrúar', 'mars', 'apríl', 'maí', 'júní', 'júlí', 'ágúst', 'september', 'október', 'nóvember', 'desember'],
         sep: '. ',
-        look: { oil: 'Olía', water: 'Vatnslitir', crayon: 'Vaxlitir', paper: 'Klippimynd', mosaic: 'Mósaík', ink: 'Blek', ren: 'Endurreisn', ledger: 'Höfuðbók', daily: 'Daglega' } }
+        look: { oil: 'Olía', water: 'Vatnslitir', crayon: 'Vaxlitir', paper: 'Klippimynd', mosaic: 'Mósaík', ink: 'Blek', ren: 'Endurreisn', ledger: 'Höfuðbók',
+                knit: 'Prjón', wood: 'Trérista', almanac: 'Almanak', moss: 'Mosi', relay: 'Boðhlaup', daily: 'Daglega' }, tabs: ['Stílar', 'Litir'] }
 };
 LANGS.nb = LANGS.no;
 
@@ -155,12 +173,14 @@ if (Q.lang && LANGS[Q.lang]) doc.documentElement.lang = Q.lang === 'no' ? 'nb' :
 
 /* ---------------------------------------------------------------------------------------------
    THE TIME. Always read fresh from the device clock: nothing is counted, so nothing can drift.
-   at= and speed= make a pretend clock for trying things out.
+   at=, on= and speed= make a pretend clock for trying things out.
    --------------------------------------------------------------------------------------------- */
 var BOOT = Date.now(), TEST_START = null, SPEED = 1;
 (function () {
-  var m = /^(\d{1,2})[:.]?(\d{2})(?:[:.]?(\d{2}))?$/.exec(Q.at || '');
-  if (m) { var d = new Date(); d.setHours(+m[1], +m[2], +(m[3] || 0), 0); TEST_START = d.getTime(); }
+  var m = /^(\d{1,2})[:.]?(\d{2})(?:[:.]?(\d{2}))?$/.exec(Q.at || ''), n = /^(?:(\d{4})-)?(\d{1,2})-(\d{1,2})$/.exec(Q.on || ''), d = new Date();
+  if (n) d.setFullYear(n[1] ? +n[1] : d.getFullYear(), +n[2] - 1, +n[3]);
+  if (m) d.setHours(+m[1], +m[2], +(m[3] || 0), 0);
+  if (m || n) TEST_START = d.getTime();
   var s = parseFloat(Q.speed);
   if (s > 0 && s !== 1) SPEED = Math.min(10000, s);
 })();
@@ -183,19 +203,22 @@ function dayNumber(d) { return Math.round(Date.UTC(d.getFullYear(), d.getMonth()
      line   how strongly the outlines and the numbers show: outlines by day, by night, numbers by day, by night
      ow, no the width of the outlines and how solid the numbers are, by day and by night; po: the paint by night
    --------------------------------------------------------------------------------------------- */
-var MEDIA = ['oil', 'water', 'crayon', 'paper', 'mosaic', 'ink'];
-// Daily: the notebook on Sundays, the ledger on Mondays, and the six media in turn on the other days.
+// Daily: the notebook on Sundays, the ledger on Mondays, a relay on Saturdays, and the other ten in turn in between.
+var TURNS = ['knit', 'oil', 'wood', 'water', 'moss', 'mosaic', 'almanac', 'crayon', 'ink', 'paper'];
 function dailyStyle(now) {
   var wd = now.getDay();
   if (wd === 0) return 'ren';
   if (wd === 1) return 'ledger';
+  if (wd === 6) return 'relay';
   var w = Math.floor((dayNumber(now) + 4) / 7);                    // weeks since the Sunday before 1 January 1970
-  return MEDIA[(w * 5 + wd - 2) % 6];
+  return TURNS[(w * 4 + wd - 2) % 10];
 }
 var STYLE_ALIAS = { watercolour: 'water', watercolor: 'water', akvarell: 'water', cutpaper: 'paper', 'cut-paper': 'paper', collage: 'paper',
                     renaissance: 'ren', renessanse: 'ren', endurreisn: 'ren',
-                    spreadsheet: 'ledger', excel: 'ledger', regneark: 'ledger', hovedbok: 'ledger', 'höfuðbók': 'ledger', hofudbok: 'ledger' };
-var PAL_ORDER = ['dusk', 'harbour', 'orchard', 'clay', 'bauhaus', 'sumi', 'codex', 'ledger'];
+                    spreadsheet: 'ledger', excel: 'ledger', regneark: 'ledger', hovedbok: 'ledger', 'höfuðbók': 'ledger', hofudbok: 'ledger',
+                    knitting: 'knit', strikk: 'knit', 'prjón': 'knit', prjon: 'knit', woodcut: 'wood', tresnitt: 'wood', 'trérista': 'wood', trerista: 'wood',
+                    almanakk: 'almanac', almanak: 'almanac', sky: 'almanac', mose: 'moss', mosi: 'moss', stafett: 'relay', 'boðhlaup': 'relay', bodhlaup: 'relay' };
+var PAL_ORDER = ['dusk', 'harbour', 'orchard', 'clay', 'bauhaus', 'sumi', 'codex', 'ledger', 'lopi', 'ember', 'sky', 'moss'];
 var PALETTES = {
   dusk:    { p: [[259, 46, 33], [255, 40, 52], [318, 26, 70], [36, 78, 56], [42, 62, 86]] },
   harbour: { p: [[214, 50, 24], [204, 32, 44], [172, 30, 46], [12, 66, 60], [40, 46, 82]] },
@@ -206,7 +229,15 @@ var PALETTES = {
   // iron-gall ink, sepia, red chalk, ochre, white chalk
   codex:   { p: [[24, 38, 15], [27, 40, 33], [11, 62, 46], [37, 56, 62], [42, 36, 92]] },
   // bottle green, ledger green, sage, straw, cream: a colour scale from a spreadsheet, on ledger paper
-  ledger:  { p: [[162, 46, 17], [150, 44, 30], [128, 24, 47], [66, 34, 66], [50, 58, 86]] }
+  ledger:  { p: [[162, 46, 17], [150, 44, 30], [128, 24, 47], [66, 34, 66], [50, 58, 86]] },
+  // wool: black sheep, fjord blue, madder red, oatmeal, white
+  lopi:    { p: [[24, 16, 15], [207, 34, 35], [6, 50, 43], [34, 26, 65], [40, 30, 91]] },
+  // printer's black, crimson, persimmon, gold, cream
+  ember:   { p: [[14, 22, 9], [356, 56, 33], [14, 74, 51], [38, 80, 60], [42, 52, 88]] },
+  // midnight, deep blue, dusk, sunrise, daylight
+  sky:     { p: [[226, 50, 16], [213, 52, 43], [340, 40, 66], [32, 84, 67], [203, 54, 86]] },
+  // peat, moss, new leaves, rust, reindeer lichen
+  moss:    { p: [[118, 26, 17], [96, 36, 33], [72, 48, 46], [22, 56, 44], [104, 18, 83]] }
 };
 var STYLES = {
   oil:    { pal: 'dusk',    paper: 'linen',  comp: 0, sheen: 0.5,  rim: [0.16, 2.0], ghost: 0.09, gran: 0, seal: 0, wob: [2.4, 1.2], kn: 6,
@@ -226,8 +257,21 @@ var STYLES = {
             line: [0, 0, 0, 0],               ow: [0, 0],     no: [0, 0],      po: 1 },
   // a ruled sheet filled in by the book, the same every day (see LEDGER below). Its gloss is the cursor.
   ledger: { pal: 'ledger',  paper: 'smooth', comp: 0, sheen: 1,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
-            line: [0.34, 0.26, 0, 0],         ow: [0.35, 0.35], no: [0, 0],    po: 1 }
+            line: [0.34, 0.26, 0, 0],         ow: [0.35, 0.35], no: [0, 0],    po: 1 },
+  // the next four and the relay have chapters of their own below. Their gloss is whatever moves: a needle, a gouge, the moon.
+  knit:   { pal: 'lopi',    paper: 'linen',  comp: 0, sheen: 1,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
+            line: [0.3, 0.26, 0, 0],          ow: [0.4, 0.4], no: [0, 0],      po: 1 },
+  wood:   { pal: 'ember',   paper: 'fibre',  comp: 0, sheen: 1,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
+            line: [0, 0, 0, 0],               ow: [0, 0],     no: [0, 0],      po: 1 },
+  almanac: { pal: 'sky',    paper: 'laid',   comp: 0, sheen: 1,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
+            line: [0.36, 0.34, 0, 0],         ow: [0.45, 0.45], no: [0, 0],    po: 1 },
+  moss:   { pal: 'moss',    paper: 'stone',  comp: 0, sheen: 1,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
+            line: [0.2, 0.2, 0, 0],           ow: [0.6, 0.6], no: [0, 0],      po: 0.96 },
+  // its lines are those of the style whose hour it is
+  relay:  { pal: 'dusk',    paper: 'cold',   comp: 0, sheen: 1,    rim: 0,           ghost: 0,    gran: 0, seal: 0, wob: [0, 0],     kn: 3,
+            line: [0.3, 0.28, 0, 0],          ow: [0.6, 0.6], no: [0, 0],      po: 0.96 }
 };
+var REDO = { ren: 1, ledger: 1, wood: 1, moss: 1, relay: 1 };   // painted with the colours of the paper in mind, so painted again when it turns dark or light
 // The papers that go with each palette, as [paper, digits, date, lines]: by day (and the Paper setting), and by night
 // (and the Dark setting). lines: the colour outlines and numbers are mixed from, as strongly as the style says.
 // Toned is a mid-tone paper with the day's digits; Black is the night on true black.
@@ -239,7 +283,11 @@ var PAPERS = {
   bauhaus: { day: ['#F3EEE5', '#1D2230', '#6C6862', '#2D2010'], toned: '#CBC6BD', night: ['#1A1C22', '#E7E3DB', '#8D8984', '#DCE3FA'] },
   sumi:    { day: ['#F3EEE4', '#1A1A1A', '#79736B', '#23180B'], toned: '#C7C3BA', night: ['#232120', '#E7E2D9', '#8D877F', '#E9E2D3'] },
   codex:   { day: ['#F2E8D5', '#2B2219', '#7C6C58', '#2B2219'], toned: '#CDB894', night: ['#1C2533', '#ECE6DA', '#8E98A8', '#DCE2EC'] },
-  ledger:  { day: ['#EEF2E7', '#1E2A23', '#66736B', '#2D6A4F'], toned: '#BFC9B9', night: ['#141C18', '#E2E8E0', '#86948B', '#BFE6D0'] }
+  ledger:  { day: ['#EEF2E7', '#1E2A23', '#66736B', '#2D6A4F'], toned: '#BFC9B9', night: ['#141C18', '#E2E8E0', '#86948B', '#BFE6D0'] },
+  lopi:    { day: ['#F1ECE3', '#2A2622', '#766D63', '#3A332C'], toned: '#C9BFB0', night: ['#1C1B1D', '#EAE4DA', '#938C84', '#E8DFD2'] },
+  ember:   { day: ['#F5ECDD', '#231815', '#7C685C', '#3A1E16'], toned: '#D3BFA6', night: ['#1D1614', '#EFE3D3', '#9A8778', '#F3DCC4'] },
+  sky:     { day: ['#F3F1EA', '#1D2538', '#697387', '#23365C'], toned: '#BCC6D0', night: ['#0F1526', '#E2E7F0', '#8490A8', '#CFDDF7'] },
+  moss:    { day: ['#ECEBE4', '#262A22', '#6F7466', '#3B4632'], toned: '#BDBFB2', night: ['#191C18', '#E3E6DA', '#8B9284', '#D6E2C6'] }
 };
 var TONES = ['auto', 'paper', 'toned', 'dark', 'black'];
 function normStyle(v) { v = String(v || '').toLowerCase(); v = STYLE_ALIAS[v] || v; return (STYLES[v] || v === 'daily') ? v : null; }
@@ -279,8 +327,85 @@ function toneFor(now) {
 }
 function lookFor(now) {
   var s = LOOK.style === 'daily' ? dailyStyle(now) : LOOK.style;
-  return { style: s, pal: LOOK.pal || STYLES[s].pal, tone: toneFor(now) };
+  return { style: s, hand: s === 'relay' ? handFor(now) : s, pal: LOOK.pal || STYLES[s].pal, tone: toneFor(now) };
 }
+
+/* ---------------------------------------------------------------------------------------------
+   THE PLACE. The almanac needs to know roughly where the clock hangs. It guesses from the tablet's time zone.
+   A better place can be given in the address after a # : clock.btrbot.com/#place=60,11 (latitude,longitude).
+   What comes after a # is never sent to the server. It is rounded to the nearest tenth of a degree (about ten
+   kilometres), kept on the tablet, and taken out of the address again. #place=off forgets it.
+   --------------------------------------------------------------------------------------------- */
+var ZONES = 'Reykjavik 64 -22,Faroe 62 -7,Oslo 60 11,Longyearbyen 78 16,Stockholm 59 18,Copenhagen 56 13,Helsinki 60 25,Mariehamn 60 20,' +
+  'Tallinn 59 25,Riga 57 24,Vilnius 55 25,London 52 0,Dublin 53 -6,Lisbon 39 -9,Madrid 40 -4,Paris 49 2,Brussels 51 4,Amsterdam 52 5,' +
+  'Luxembourg 50 6,Berlin 53 13,Zurich 47 9,Rome 42 12,Vienna 48 16,Prague 50 14,Warsaw 52 21,Budapest 48 19,Belgrade 45 20,Bucharest 44 26,' +
+  'Sofia 43 23,Athens 38 24,Istanbul 41 29,Kiev 50 31,Kyiv 50 31,Moscow 56 38,Nuuk 64 -52,Godthab 64 -52,Halifax 45 -64,New_York 41 -74,' +
+  'Toronto 44 -79,Chicago 42 -88,Denver 40 -105,Los_Angeles 34 -118,Vancouver 49 -123,Anchorage 61 -150,Honolulu 21 -158,Mexico_City 19 -99,' +
+  'Bogota 5 -74,Lima -12 -77,Santiago -33 -71,Sao_Paulo -24 -47,Buenos_Aires -35 -58,Casablanca 34 -8,Cairo 30 31,Lagos 6 3,Nairobi -1 37,' +
+  'Johannesburg -26 28,Jerusalem 32 35,Dubai 25 55,Karachi 25 67,Kolkata 23 88,Calcutta 23 88,Bangkok 14 101,Jakarta -6 107,Singapore 1 104,' +
+  'Hong_Kong 22 114,Manila 15 121,Shanghai 31 121,Taipei 25 122,Seoul 38 127,Tokyo 36 140,Perth -32 116,Adelaide -35 139,Brisbane -27 153,' +
+  'Sydney -34 151,Melbourne -38 145,Hobart -43 147,Auckland -37 175';
+var PLACE = { lat: 50, lon: 0, from: 'time zone' };
+function parsePlace(v) {
+  var m = /^(-?\d{1,2}(?:\.\d+)?)[,;](-?\d{1,3}(?:\.\d+)?)$/.exec(v || '');
+  if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) return null;
+  return { lat: Math.round(+m[1] * 10) / 10, lon: Math.round(+m[2] * 10) / 10, from: 'address' };
+}
+function zonePlace() {
+  var z = '', i, l, y = new Date().getFullYear(), jan = -new Date(y, 0, 1).getTimezoneOffset(), jul = -new Date(y, 6, 1).getTimezoneOffset();
+  try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  z = z.split('/').pop();
+  l = ZONES.split(',');
+  for (i = 0; z && i < l.length; i++) { var p = l[i].split(' '); if (p[0] === z) return { lat: +p[1], lon: +p[2], from: 'time zone' }; }
+  // a time zone that isn't on the list: the longitude from its winter time, the latitude a guess for its half of the world
+  return { lat: jan > jul ? -35 : jan < jul ? 50 : 20, lon: Math.max(-180, Math.min(180, Math.min(jan, jul) / 4)), from: 'time zone' };
+}
+// Returns true if the place was changed.
+function readPlace() {
+  var was = PLACE.lat + ',' + PLACE.lon, m = /(?:^#|&)place=([^&]*)/.exec(location.hash || ''), v = null, kept = false, saved = null, t;
+  if (m) {
+    try { v = decodeURIComponent(m[1]); } catch (e) { v = m[1]; }
+    var p = parsePlace(v);
+    try {
+      if (p) { t = JSON.stringify([p.lat, p.lon]); win.localStorage.setItem('tbn-place', t); kept = win.localStorage.getItem('tbn-place') === t; }
+      else if (v === 'off') { win.localStorage.removeItem('tbn-place'); kept = true; }
+    } catch (e) {}
+    if (kept && win.history && history.replaceState) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+    if (p) { PLACE = p; return was !== p.lat + ',' + p.lon; }
+  }
+  try { saved = JSON.parse(win.localStorage.getItem('tbn-place') || 'null'); } catch (e) {}
+  var s = saved && saved.length === 2 ? parsePlace(saved[0] + ',' + saved[1]) : null;
+  if (s) s.from = 'saved';
+  PLACE = s || zonePlace();
+  return was !== PLACE.lat + ',' + PLACE.lon;
+}
+readPlace();
+
+// Where the sun and the moon are, from the usual short formulas: good to a fraction of a degree, so rising and
+// setting come out right to within a few minutes. t is in milliseconds, all angles are in degrees.
+var DEG = Math.PI / 180;
+function sunLon(d) { var g = (357.529 + 0.98560028 * d) * DEG; return 280.459 + 0.98564736 * d + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g); }
+function moonLonLat(d) {
+  var L = 218.316 + 13.176396 * d, M = (134.963 + 13.064993 * d) * DEG, F = (93.272 + 13.22935 * d) * DEG;
+  var D = (297.85 + 12.190749 * d) * DEG, S = (357.529 + 0.98560028 * d) * DEG;
+  return [L + 6.289 * Math.sin(M) + 1.274 * Math.sin(2 * D - M) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * M) - 0.186 * Math.sin(S) - 0.114 * Math.sin(2 * F),
+          5.128 * Math.sin(F) + 0.281 * Math.sin(M + F) + 0.278 * Math.sin(M - F) + 0.173 * Math.sin(2 * D - F)];
+}
+function daysOf(t) { return t / 86400000 - 10957.5; }                // days since noon (UTC) on 1 January 2000
+// The height above the horizon of something at a right ascension (degrees) and declination.
+function heightOf(ra, dec, t) {
+  var st = 280.46062 + 360.98564737 * daysOf(t) + PLACE.lon, h = (st - ra) * DEG, la = PLACE.lat * DEG;
+  return Math.asin(Math.sin(la) * Math.sin(dec * DEG) + Math.cos(la) * Math.cos(dec * DEG) * Math.cos(h)) / DEG;
+}
+function heightOfLonLat(lo, be, t) {
+  var e = 23.437 * DEG, l = lo * DEG, b = be * DEG;
+  var ra = Math.atan2(Math.sin(l) * Math.cos(e) - Math.tan(b) * Math.sin(e), Math.cos(l)) / DEG;
+  var dec = Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l)) / DEG;
+  return heightOf(ra, dec, t);
+}
+function sunHeight(t) { return heightOfLonLat(sunLon(daysOf(t)), 0, t); }
+function moonHeight(t) { var m = moonLonLat(daysOf(t)), h = heightOfLonLat(m[0], m[1], t); return h - 0.95 * Math.cos(h * DEG); }   // it is near enough for where we stand to matter
+function moonAge(t) { var d = daysOf(t), p = (moonLonLat(d)[0] - sunLon(d)) / 360; return p - Math.floor(p); }   // 0 new, 0.5 full
 
 /* ---------------------------------------------------------------------------------------------
    THE RINGS. Three rings of hand-drawn fields, like a paint-by-number. Every field has a number,
@@ -303,9 +428,9 @@ var SERIF = "'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georg
 // and a small layer is cheap to update. Each layer has a wet twin (the gloss of fresh paint, redrawn as it dries)
 // and a wash twin that the old paint is moved to when it washes off.
 var SLOW = { el: $('slow'), wet: $('slowWet'), wash: $('slowWash'), ctx: null, wctx: null, half: 200, k: 1,
-             sweepMs: 2800, wetEvery: 1500, wetAt: 0, gen: 0, sweep: null };
+             sweepMs: 2800, wetEvery: 1500, wetAt: 0, gen: 0, sweep: null, fx: null };
 var FAST = { el: $('fast'), wet: $('fastWet'), wash: $('fastWash'), ctx: null, wctx: null, half: 113, k: 1,
-             sweepMs: 1500, wetEvery: 80, wetAt: 0, gen: 0, sweep: null };
+             sweepMs: 1500, wetEvery: 80, wetAt: 0, gen: 0, sweep: null, fx: null };
 
 var RINGS = [
   { name: 'hours',   ri: 150, ro: 194, split: 0.6,  cv: SLOW, lines: $('lines0'), salt: 0x51ed27, period: 'half', secs: 43200,
@@ -365,25 +490,35 @@ function weightsFor(hour, pal) {
 // The fields of a ring. The ring's own dice decide the shapes; the colours have dice of their own, and so does
 // each field's brushwork, so a different style or palette never changes the shapes.
 function makeRing(R, seed, weightsAt, look, hourAt) {
-  if (look.style === 'ren') return makeStudies(R, seed, look, hourAt || function () { return 12; });
-  if (look.style === 'ledger') return makeLedger(R, look, hourAt || function (k) { return k; });
-  var rnd = rng(seed), cr = rng(seed ^ 0x5bd1e995), k, ws = [], tot = 0, wd = R.ro - R.ri;
-  for (k = 0; k < K; k++) { var w = 0.84 + rnd() * 0.32; ws.push(w); tot += w; }
+  hourAt = hourAt || function (k) { return R.period === 'half' ? k : 12; };
+  switch (look.style) {
+    case 'relay': return makeRelay(R, seed, weightsAt, look, hourAt);
+    case 'ren': return makeStudies(R, seed, look, hourAt);
+    case 'ledger': return makeLedger(R, look, hourAt);
+    case 'knit': return makeKnit(R, seed, look);
+    case 'wood': return makeWood(R, seed, look, hourAt);
+    case 'almanac': return makeAlmanac(R, seed, look);
+    case 'moss': return makeMoss(R, seed, look);
+  }
+  var rnd = rng(seed), cr = rng(seed ^ 0x5bd1e995), k, ws = [], tot = 0, wd = R.ro - R.ri, one = look.panel !== undefined;   // one: just one hour's panel, with straight edges
+  for (k = 0; k < K; k++) { var w = one ? 1 : 0.84 + rnd() * 0.32; ws.push(w); tot += w; }
   var B = [], acc = 0;
   for (k = 0; k < K; k++) { B.push({ th: -Math.PI / 2 + acc / tot * 2 * Math.PI, d1: (rnd() - 0.5) * 0.13, d2: (rnd() - 0.5) * 0.13, bow: (rnd() - 0.5) * 0.06 }); acc += ws[k]; }
+  if (one) for (k = 0; k < K; k++) B[k].d1 = B[k].d2 = B[k].bow = 0;
   B[0].d1 *= 0.3; B[0].d2 *= 0.3; B[0].bow *= 0.3;                     // twelve o'clock stays near the top
   B.push({ th: B[0].th + 2 * Math.PI, d1: B[0].d1, d2: B[0].d2, bow: B[0].bow });
 
   var ring = { fields: [], lo: 0, key: 0, look: look }, st = { last: 0, fid: 0, mid: 0, seed: seed };
   for (k = 0; k < K; k++) {
+    if (one && k !== look.panel) continue;
     var A = B[k], C = B[k + 1], split = rnd() < R.split, rs = R.ri + wd * (0.39 + rnd() * 0.24), sl = (rnd() - 0.5) * 11 * wd / 54;
-    var s0 = (A.th + Math.PI / 2) / (2 * Math.PI), s1 = (C.th + Math.PI / 2) / (2 * Math.PI), span = s1 - s0;
+    var s0 = (A.th + Math.PI / 2) / (2 * Math.PI), s1 = (C.th + Math.PI / 2) / (2 * Math.PI), span = s1 - s0, early = one ? 0 : 0.1;
     var inner = { rs: R.ri, sl: 0 }, outer = { rs: R.ro, sl: 0 }, mid = { rs: rs, sl: sl }, wts = weightsAt(k);
     if (split) {
-      ring.fields.push(makeField(R, cr, A, C, inner, mid, Math.max(0, s0 - 0.1 * span), s0 + 0.58 * span, wts, st, look));
+      ring.fields.push(makeField(R, cr, A, C, inner, mid, Math.max(0, s0 - early * span), s0 + 0.58 * span, wts, st, look));
       ring.fields.push(makeField(R, cr, A, C, mid, outer, s0 + 0.42 * span, s1, wts, st, look));
     } else {
-      ring.fields.push(makeField(R, cr, A, C, inner, outer, Math.max(0, s0 - 0.1 * span), s1, wts, st, look));
+      ring.fields.push(makeField(R, cr, A, C, inner, outer, Math.max(0, s0 - early * span), s1, wts, st, look));
     }
   }
   return ring;
@@ -1342,8 +1477,16 @@ function makeStudies(R, seed, look, hourAt) {
   for (k = 0; k < K; k++) { var w = 0.84 + B() * 0.32; ws.push(w); tot += w; }
   for (k = 0; k < K; k++) { acc += ws[k]; A.push(acc / tot); }
   var rm = (R.ri + R.ro) / 2, H = R.ro - R.ri - 2.6, used = {}, prev = null, P = [], phase = moonPhase(look.day || 0);
-  for (k = 0; k < K; k++) {
-    var th = -Math.PI / 2 + (A[k] + A[k + 1]) * Math.PI, W = (A[k + 1] - A[k]) * 2 * Math.PI * rm * 0.9, F = rframe(th, rm);
+  if (look.panel !== undefined) {                              // one hour's panel: one study, from start to finish
+    k = look.panel;
+    P.push(place(k, k / K, (k + 1) / K));
+    pass(ring, k / K, (k + 0.6) / K, mainMarks(P[0], C, R, st));
+    pass(ring, (k + 0.6) / K, (k + 0.8) / K, hatchMarks(P[0], C, R, st, B));
+    pass(ring, (k + 0.8) / K, (k + 0.99) / K, finishMarks(P[0], C, R, st, B));
+    return ring;
+  }
+  function place(k, s0, s1) {
+    var th = -Math.PI / 2 + (s0 + s1) * Math.PI, W = (s1 - s0) * 2 * Math.PI * rm * 0.9, F = rframe(th, rm);
     var X = { L: [LIGHT[0] * F.tx + LIGHT[1] * F.ty, LIGHT[0] * F.rx + LIGHT[1] * F.ry], hour: hourAt(k), phase: phase, dk: C.dk };
     var name = pickStudy(B, X.hour, prev, used);
     used[name] = 1; prev = name;
@@ -1353,8 +1496,9 @@ function makeStudies(R, seed, look, hourAt) {
       du = side * (W - S.w) / 2;
       if (side < 0) noteBlock(B, -W / 2 + S.w + 3, W / 2, H, R.xh, notes); else noteBlock(B, -W / 2, W / 2 - S.w - 3, H, R.xh, notes);
     } else du = (B() - 0.5) * Math.max(0, W - S.w) * 0.8;
-    P.push({ S: S, F: F, du: du, notes: notes });
+    return { S: S, F: F, du: du, notes: notes };
   }
+  for (k = 0; k < K; k++) P.push(place(k, A[k], A[k + 1]));
   // the compass lays out the band; then each twelfth: its own study, then back to hatch the one before
   // and finish the one before that. The last one finishes everything.
   var g = R.name === 'hours' ? 0.006 : 0.012;
@@ -1466,7 +1610,7 @@ function daylight(h) { return (1 + Math.cos((h - 13) / 24 * 2 * Math.PI)) / 2; }
 
 function makeLedger(R, look, hourAt) {
   var d = SHEET[R.name], nr = d[0], nc = d[1], N = nr * nc, rh = (R.ro - R.ri) / nr, stops = [], cells = [], i;
-  var ring = { fields: [], lo: 0, key: 0, look: look, sheet: { n: N, cells: cells } }, ink = hexRGB(paperFor(look.pal, 'paper').ink);
+  var sp = spanOf(look), ring = { fields: [], lo: 0, key: 0, look: look, sheet: { n: N, cells: cells } }, ink = hexRGB(paperFor(look.pal, 'paper').ink);
   for (i = 0; i < 5; i++) { var pc = paintOf(look, i); stops.push(hslRGB(pc[0], pc[1], pc[2])); }
   // how much of the scale is used: on light paper the palest paint would vanish, on dark paper the darkest
   var lo = isDark(look.tone) ? 0.1 : 0, hi = look.tone === 'paper' ? 0.86 : 1;
@@ -1487,7 +1631,7 @@ function makeLedger(R, look, hourAt) {
               tc: Y < 0.5 ? 'rgba(255,255,255,0.9)' : 'rgba(' + ink[0] + ',' + ink[1] + ',' + ink[2] + ',0.84)',
               tx: 200 + rm * Math.cos(am), ty: 200 + rm * Math.sin(am), rot: rot, fs: 5.3 };
     var w1 = (i + 1) / N;
-    ring.fields.push({ w0: w1 - 1e-7, w1: w1, marks: [m], nm: 0, fx: [], fy: [], sx: [], sy: [] });
+    if (i / N > sp[0] - 1e-9 && w1 < sp[1] + 1e-9) ring.fields.push({ w0: w1 - 1e-7, w1: w1, marks: [m], nm: 0, fx: [], fy: [], sx: [], sy: [] });
     cells.push([a0, a1, r0, r1]);
   }
   return ring;
@@ -1502,8 +1646,815 @@ function sheetSVG(R) {
   p = '';
   for (q = -1; q <= 1; q += 2) p += 'M' + (200 + q * 0.75).toFixed(2) + ',' + (200 - R.ri + 2).toFixed(2) + 'V' + (200 - R.ro - 2).toFixed(2);
   h.push('<path class="rr" d="' + p + '"/>');
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' + h.join('') + '</svg>';
+  return svgOf(h);
 }
+function svgOf(h) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' + h.join('') + '</svg>'; }
+
+/* ---------------------------------------------------------------------------------------------
+   MARKS WITH A MOMENT OF THEIR OWN. Knit, Woodcut, Almanac and Moss are made of many small marks. Each is due at
+   its own moment (m.w, 0 to 1 through the ring) and is laid down whole. They always go down in that order, so the
+   picture is the same whether it was made live or caught up. They are kept in small groups, so that only a few
+   have to be looked at in each frame.
+   --------------------------------------------------------------------------------------------- */
+var TAU = 2 * Math.PI;
+function newRing(look) { return { fields: [], lo: 0, key: 0, look: look }; }
+// The part of the ring that is wanted: all of it, or in Relay one hour's panel.
+function spanOf(look) { return look.panel === undefined ? [0, 1] : [look.panel / K, (look.panel + 1) / K]; }
+function series(ring, marks) {
+  var sp = spanOf(ring.look), G = 24, i, j, m;
+  for (i = 0; i < marks.length; i++) {
+    m = marks[i]; m.o = i; m.k = 0; m.n = 1;
+    if (!m.clip) m.clip = 2;
+    m.w = Math.max(sp[0] + 1e-6, Math.min(sp[1] - 1e-6, m.w));
+  }
+  marks.sort(function (a, b) { return a.w - b.w || a.o - b.o; });
+  for (i = 0; i < marks.length; i += G) {
+    var e = Math.min(marks.length, i + G), w0 = marks[i].w - 1e-7, w1 = marks[e - 1].w + 1e-7;
+    for (j = i; j < e; j++) { m = marks[j]; m.i = j; m.tb = (m.w - w0) / (w1 - w0); m.ta = m.tb - 1e-9; }
+    ring.fields.push({ w0: w0, w1: w1, marks: marks.slice(i, e), nm: 0, fx: [], fy: [], sx: [], sy: [] });
+  }
+  return ring;
+}
+function rgbOf(c) { return hslRGB(c[0], c[1], c[2]); }
+function mix3(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+function css3(c, a) {
+  var s = Math.round(c[0]) + ',' + Math.round(c[1]) + ',' + Math.round(c[2]);
+  return a === undefined ? 'rgb(' + s + ')' : 'rgba(' + s + ',' + a + ')';
+}
+// Writing that follows the ring, centred on angle am, and never upside down.
+function arcText(c, txt, am, r, size, space) {
+  var k = CUR.k, w = [], tot = 0, i, fl = Math.sin(am) > 0.001 ? -1 : 1;
+  c.font = '600 ' + (size * k).toFixed(1) + 'px ' + SANS; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (i = 0; i < txt.length; i++) { w.push(c.measureText(txt.charAt(i)).width / k + space); tot += w[i]; }
+  var s = -tot / 2;
+  for (i = 0; i < txt.length; i++) {
+    var a = am + fl * (s + w[i] / 2) / r;
+    c.save(); c.translate(cx(200 + r * Math.cos(a)), cy(200 + r * Math.sin(a))); c.rotate(a + fl * Math.PI / 2);
+    c.fillText(txt.charAt(i), 0, 0); c.restore();
+    s += w[i];
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------
+   KNIT. A round-yoke sweater, seen from above, is a set of patterned rings already. Each ring is knitted stitch
+   by stitch: up the column from the neck, then on to the next. Under it lies the chart, a dot for every stitch of
+   the pattern, as in any knitting pattern: a recipe, but followed by hand. The date picks the yarns, and each ring
+   its own pattern. A wooden needle holds the stitches of the column being knitted. A full ring is pulled out
+   again: the yarn runs back the way it came.
+     hours    12 repeats of 20 stitches, 13 rows: one repeat for each hour
+     minutes  12 repeats of 15 stitches, 9 rows: one repeat for every five minutes
+     seconds  12 repeats of 10 stitches, 6 rows: one repeat for every five seconds
+   --------------------------------------------------------------------------------------------- */
+var M_STITCH = 11;
+var GAUGE = { hours: [13, 20], minutes: [9, 15], seconds: [6, 10] };
+var SHEEP = [
+  '....................',
+  '....................',
+  '......oooooooo......',
+  '....oooooooooooo##..',
+  '...ooooooooooooo###.',
+  '...oooooooooooo####.',
+  '...oooooooooooo##...',
+  '...ooooooooooooo....',
+  '....ooooooooooo.....',
+  '.....##.....##......',
+  '.....##.....##......',
+  '....................',
+  '#.#.#.#.#.#.#.#.#.#.'];
+// What colour a stitch is: 0 the ground, 1 the pattern, 2 the third yarn. d: stitches from the middle of the repeat,
+// e: from its edge, y: the row from the neck, v: rows from the middle, x: the stitch in the repeat, n: the number of rows.
+var MOTIFS = {
+  rose: function (d, e, y, v, x, n) {                             // the eight-petalled rose of northern knitting
+    var T = n > 9 ? 3 : 2, hi = Math.max(d, v), lo = Math.min(d, v);
+    if (lo >= 1 && lo <= T && hi - lo >= 1 && hi - lo <= T) return 1;
+    return d + v === 0 || (e + v <= T - 1 && e + v !== 1) ? 2 : e + v === 1 ? 1 : 0;
+  },
+  trees: function (d, e, y, v, x, n) {
+    var w = n > 9 ? [0, 0, 6, 5, 2, 5, 4, 1, 3, 2, 0, 1, 0] : [0, 0, 4, 3, 1, 3, 1, 2, 0];
+    if (d <= w[y]) return 1;
+    return y > 2 && ((e === 0 && y % 4 === 3) || (e === 2 && y % 4 === 1)) ? 2 : 0;
+  },
+  zigzag: function (d, e, y, v, x, n) { var q = (y + (n > 9 ? Math.min(d, e) : d)) % 6; return q < 2 ? 1 : q === 3 ? 2 : 0; },
+  diamonds: function (d, e, y, v, x, n) {
+    var top = n > 9 ? 6 : 5, q = (n > 9 ? Math.min(d, e) : d) + v;
+    return q === top || q <= top - 4 ? 1 : q === top - 2 ? 2 : 0;
+  },
+  flakes: function (d, e, y, v, x, n) {
+    var m = n > 9 ? 5 : 4, hi = Math.max(d, v), lo = Math.min(d, v);
+    if (hi <= m && (lo === 0 || lo === hi || (hi === m - 1 && lo === 1))) return 1;
+    return e + v <= 1 ? 2 : 0;
+  },
+  sheep: function (d, e, y, v, x) { var ch = SHEEP[12 - y].charAt(x); return ch === 'o' ? 1 : ch === '#' ? 2 : 0; },
+  teeth: function (d, e, y) { return d <= y ? (d <= y - 4 ? 2 : 1) : 0; },
+  firs: function (d, e, y) { return d <= [0, 3, 2, 2, 1, 0][y] ? 1 : e === 0 && (y === 4 || y === 2) ? 2 : 0; },
+  hearts: function (d, e, y) { return (y === 5 ? d === 1 || d === 2 : d <= [-1, 0, 1, 2, 3][y]) ? 1 : e === 0 && (y === 1 || y === 3) ? 2 : 0; },
+  lice: function (d, e, y) { return (d === 0 && y === 1) || (e === 0 && y === 4) ? 1 : y === 0 || y === 5 ? 2 : 0; },
+  steps: function (d, e, y, v, x) { var q = (x + y) % 5; return q < 2 ? 1 : q === 3 ? 2 : 0; }
+};
+var PATTERNS = { hours: ['rose', 'trees', 'diamonds', 'flakes', 'sheep', 'zigzag'], minutes: ['diamonds', 'rose', 'zigzag', 'trees', 'flakes'],
+                 seconds: ['teeth', 'firs', 'hearts', 'lice', 'steps'] };
+var EDGED = { trees: 1, diamonds: 0, zigzag: 0, flakes: 1 };     // these get a row of single stitches along both edges
+// The yarns of a day, as paints of the palette: ground, pattern and third yarn for the hours, minutes and seconds.
+var YARNS = [[[1, 4, 2], [4, 0, 2], [0, 3, 4]], [[0, 4, 2], [3, 0, 2], [1, 4, 3]], [[4, 1, 0], [0, 4, 2], [2, 4, 0]],
+             [[2, 4, 0], [1, 4, 3], [4, 0, 1]], [[3, 0, 4], [0, 4, 3], [4, 2, 0]]];
+
+function makeKnit(R, seed, look) {
+  var g = GAUGE[R.name], nr = g[0], P = g[1], nc = K * P, N = nr * nc, B = rng(seed ^ 0x1b873593), names = PATTERNS[R.name], i, j;
+  var name = names[Math.floor(B() * names.length)], fn = MOTIFS[name], ring = newRing(look), sp = spanOf(look), marks = [];
+  var way = YARNS[(((look.day || 0) * 3) % YARNS.length)][R.name === 'hours' ? 0 : R.name === 'minutes' ? 1 : 2], chart = [], hp = P >> 1;
+  for (j = 0; j < nr; j++) {
+    chart.push([]);
+    for (i = 0; i < P; i++) {
+      var d = Math.abs(i - hp), v = Math.abs(j - (nr - 1) / 2);
+      chart[j].push(fn(d, hp - d, j, v, i, nr));
+    }
+  }
+  var G = { ri: R.ri, rh: (R.ro - R.ri) / nr, da: TAU / nc, nr: nr, nc: nc, P: P, chart: chart, edge: EDGED[name], yarn: [], salt: R.ri };
+  for (i = 0; i < 3; i++) G.yarn.push(paintOf(look, way[i]));
+  ring.knit = G;
+  for (i = Math.round(sp[0] * nc); i < Math.round(sp[1] * nc); i++) for (j = 0; j < nr; j++)
+    marks.push({ kind: M_STITCH, w: (i * nr + j + 1) / N, q: i, r: j, c: yarnAt(G, i, j), g: G });
+  return series(ring, marks);
+}
+function yarnAt(G, q, r) { return G.edge && (r === 0 || r === G.nr - 1) ? q % 2 : G.chart[r][q % G.P]; }
+
+// The chart under the knitting: a dot for each stitch of the pattern, a smaller one for the third yarn.
+function chartSVG(R) {
+  var G = R.ring.knit, p = ['', '', ''], i, j, h = [];
+  for (i = 0; i < G.nc; i++) for (j = 0; j < G.nr; j++) {
+    var y = yarnAt(G, i, j), a = -Math.PI / 2 + (i + 0.5) * G.da, r = G.ri + (j + 0.5) * G.rh;
+    if (y) p[y] += 'M' + (200 + r * Math.cos(a)).toFixed(1) + ',' + (200 + r * Math.sin(a)).toFixed(1) + 'h.01';
+  }
+  for (i = 0; i < K; i++) {
+    var an = -Math.PI / 2 + i / K * TAU, c = Math.cos(an), s = Math.sin(an);
+    p[0] += 'M' + (200 + R.ri * c).toFixed(1) + ',' + (200 + R.ri * s).toFixed(1) + 'L' + (200 + R.ro * c).toFixed(1) + ',' + (200 + R.ro * s).toFixed(1);
+  }
+  h.push('<circle class="ol" cx="200" cy="200" r="' + R.ri + '"/><circle class="ol" cx="200" cy="200" r="' + R.ro + '"/><path class="ol" d="' + p[0] + '"/>');
+  h.push('<path class="ol dt" style="stroke-width:' + (G.rh * 0.46).toFixed(2) + '" d="' + p[1] + '"/><path class="ol dt" style="stroke-width:' + (G.rh * 0.22).toFixed(2) + '" d="' + p[2] + '"/>');
+  return svgOf(h);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   WOODCUT. Every other style adds something; this one takes it away. Each ring starts as a solid block of ink,
+   and time carves it, one gouge at a time, into a picture. Nothing is drawn as an outline: the cuts run along the
+   form, broad where it is light and fine where it is dark, and what is left standing between them is the drawing.
+     hours    a panorama all the way round: mountains, hills with spruces, a fjord. The sky is as light as the hour:
+              almost uncut at night, with stars and a moon, and opened up by day, with a sun.
+     minutes  a small panorama, big waves, or the rings and knots of the wood itself
+     seconds  scales, rays, waves or the grain of the wood
+   When the picture is done, a roller inks the block over for the next one.
+   Positions in a picture are x, along the ring from twelve, and y, outwards from its inner edge.
+   --------------------------------------------------------------------------------------------- */
+var M_BLOCK = 12, M_GOUGE = 13;
+function woodColours(look) {
+  var pp = paperFor(look.pal, look.tone), bg = hexRGB(pp.bg), dk = isDark(look.tone), P = [], i;
+  for (i = 0; i < 5; i++) P.push(rgbOf(PALETTES[look.pal].p[i]));
+  var lum = function (c) { return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }, li = 0;
+  for (i = 1; i < 5; i++) if (lum(P[i]) > lum(P[li])) li = i;
+  var pale = P[li], hot = li === 4 ? P[2] : P[4], warm = P[3];     // sumi's last paint is its red, not its lightest
+  var lt = dk ? mix3(pale, bg, 0.14) : look.tone === 'toned' ? mix3(bg, pale, 0.45) : bg;
+  return { ink: dk ? rgbOf(paintOf(look, 0)) : P[0], cut: [css3(lt), css3(mix3(warm, lt, 0.12)), css3(mix3(hot, lt, 0.08)), css3(mix3(P[1], lt, 0.52))] };
+}
+// Cuts along one line: n points from at(i), which returns [x, y]. tone(x, y) says how much of the ink goes there,
+// 0 to 1; a cut runs as long as there is any, and is as wide as the tone says, up to the space between the lines.
+function carve(W, n, at, tone, pitch, col, longest) {
+  var B = W.B, run = [], len = 0, max = longest * (0.6 + B() * 0.8), px = 0, py = 0, skip = B() * 3;
+  function end() {
+    if (run.length > 2) cutOf(W, run, pitch, typeof col === 'function' ? col(run[0][0], run[0][1]) : col);
+    run = []; len = 0; max = longest * (0.6 + B() * 0.8);
+  }
+  for (var i = 0; i < n; i++) {
+    var q = at(i), t = tone(q[0], q[1]), d = i ? Math.sqrt((q[0] - px) * (q[0] - px) + (q[1] - py) * (q[1] - py)) : 0;
+    px = q[0]; py = q[1];
+    if (skip > 0) { skip -= d; if (skip > 0) continue; }
+    if (t * pitch < 0.22 || q[0] < W.x0 || q[0] > W.x1) { end(); continue; }
+    run.push([q[0], q[1], t]); len += d;
+    if (len > max) { end(); skip = 0.5 + B() * 0.5; }
+  }
+  end();
+}
+// One cut: pointed where the gouge goes in, broad in the middle, and torn off a little more bluntly where it comes out.
+function cutOf(W, run, pitch, col) {
+  var B = W.B, n = run.length, cum = [0], i, L = [], Rr = [], x1 = -1e9, hmax = 0.94 * pitch / 2, jig = B() * 6.3, wd = 0.86 + B() * 0.2;
+  for (i = 1; i < n; i++) cum.push(cum[i - 1] + Math.sqrt(Math.pow(run[i][0] - run[i - 1][0], 2) + Math.pow(run[i][1] - run[i - 1][1], 2)));
+  var tot = cum[n - 1];
+  if (tot < 1) return;
+  for (i = 0; i < n; i++) {
+    var a = run[Math.max(0, i - 1)], b = run[Math.min(n - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], dl = Math.sqrt(dx * dx + dy * dy) || 1;
+    var env = Math.min(1, cum[i] / Math.min(3.4, tot * 0.5), (tot - cum[i]) / Math.min(1.8, tot * 0.4));
+    var h = Math.min(hmax, pitch / 2 * run[i][2] * wd) * Math.sqrt(Math.max(0, env)) * (1 + 0.1 * Math.sin(i * 2.1 + jig));
+    L.push(run[i][0] - dy / dl * h, run[i][1] + dx / dl * h); Rr.push(run[i][0] + dy / dl * h, run[i][1] - dx / dl * h);
+    if (run[i][0] > x1) x1 = run[i][0];
+  }
+  for (i = n - 1; i >= 0; i--) L.push(Rr[2 * i], Rr[2 * i + 1]);
+  polyCut(W, L, x1, col, Math.atan2(run[n - 1][1] - run[n - 2][1], run[n - 1][0] - run[n - 2][0]), run[n - 1]);
+}
+function polyCut(W, p, x1, col, dir, tip) {
+  var out = [], i;
+  for (i = 0; i < p.length; i += 2) { var a = -Math.PI / 2 + p[i] / W.rm, r = W.ri + p[i + 1]; out.push(200 + r * Math.cos(a), 200 + r * Math.sin(a)); }
+  var ta = -Math.PI / 2 + tip[0] / W.rm, tr = W.ri + tip[1];
+  W.marks.push({ kind: M_GOUGE, w: x1 / W.L, p: out, col: W.C.cut[col], x: 200 + tr * Math.cos(ta), y: 200 + tr * Math.sin(ta), dir: ta + Math.PI / 2 - dir });
+}
+function starCut(W, x, y, r, col) {
+  var p = [], i;
+  for (i = 0; i < 8; i++) { var a = i * Math.PI / 4, q = i % 2 ? r * 0.26 : r; p.push(x + q * Math.cos(a), y + q * Math.sin(a)); }
+  polyCut(W, p, x + r, col, 0, [x, y]);
+}
+function wrapX(W, d) { return d - W.L * Math.round(d / W.L); }
+
+function makeWood(R, seed, look, hourAt) {
+  var B = rng(seed ^ 0x6a09e667), ring = newRing(look), sp = spanOf(look), rm = (R.ri + R.ro) / 2, C = woodColours(look), L = TAU * rm, i;
+  var W = { B: B, R: R, C: C, ri: R.ri, rm: rm, H: R.ro - R.ri, L: L, marks: [], x0: sp[0] * L + 0.4, x1: sp[1] * L - 0.4, hourAt: hourAt };
+  var base = { kind: M_BLOCK, w: 0, ri: R.ri, ro: R.ro, col: css3(C.ink), lite: css3(mix3(C.ink, hexRGB(paperFor(look.pal, 'paper').bg), 0.2)), bare: C.cut[0], salt: Math.floor(B() * 1000) };
+  var kinds = R.name === 'hours' ? ['land'] : R.name === 'minutes' ? ['land', 'sea', 'grain', 'land', 'sea'] : ['scales', 'rays', 'grain', 'sea'];
+  var kind = kinds[Math.floor(B() * kinds.length)];
+  if (kind === 'land') carveLand(W); else if (kind === 'sea') carveSea(W); else if (kind === 'grain') carveGrain(W);
+  else if (kind === 'scales') carveScales(W); else carveRays(W);
+  for (i = 0; i < W.marks.length; i++) W.marks[i].clip = 2;
+  var cuts = W.marks;
+  series(ring, [base].concat(cuts));
+  ring.cuts = [];
+  for (i = 0; i < ring.fields.length; i++) for (var j = 0; j < ring.fields[i].marks.length; j++) ring.cuts.push(ring.fields[i].marks[j]);
+  return ring;
+}
+
+// THE PANORAMA. What is at a point, from the front to the back: a spruce, a hill or the water, the sun or the moon,
+// a mountain, or the sky. Near an edge between them nothing is cut, and that is the outline.
+function carveLand(W) {
+  var B = W.B, H = W.H, L = W.L, big = H > 36, m = big ? 0.55 : 0.5, i, j, x, y;
+  var f1 = B() * TAU, f2 = B() * TAU, f3 = B() * TAU, u = TAU / L, sea = H * 0.2;
+  function ground(x) { return H * (0.19 + 0.085 * Math.sin(u * 3 * x + f1) + 0.05 * Math.sin(u * 7 * x + f2)) + 0.35 * Math.sin(u * 31 * x + f3); }
+  // the sun around the middle of a light stretch, the moon in a dark one
+  var orbs = [], hb = W.hourAt(0), half = W.R.period === 'half';
+  function light(x) { var p = ((x / L) % 1 + 1) % 1 * K; return half ? daylight(hb + p) : daylight(hb); }
+  if (half) orbs.push({ x: (hb < 12 ? 8.4 + B() * 1.6 : 2 + B() * 1.8) / K * L, sun: 1 }, { x: (hb < 12 ? 1.6 + B() * 1.6 : 9 + B() * 1.8) / K * L, sun: 0 });
+  else orbs.push({ x: (0.2 + B() * 0.6) * L, sun: light(0) > 0.3 ? 1 : 0 });
+  for (i = 0; i < orbs.length; i++) {
+    var ob = orbs[i]; ob.r = H * (ob.sun ? 0.15 : 0.14);
+    ob.y = H * 0.66; ob.halo = ob.r + H * (ob.sun ? 0.36 : 0.12);
+  }
+  // a range of mountains, high here and low there, and low in front of the sun and the moon
+  var peaks = [], np = Math.round(L / (big ? 43 : 36)), f4 = B() * TAU;
+  for (i = 0; i < np; i++) {
+    var px = (i + 0.5 + (B() - 0.5) * 0.7) * L / np, ph = H * (0.4 + 0.1 * Math.sin(u * 3 * px + f4) + (i % 2 ? 0.1 : 0.24) + B() * 0.14);
+    for (j = 0; j < orbs.length; j++) { var od = Math.abs(wrapX(W, px - orbs[j].x)); if (od < H * 1.1) ph *= 0.5 + 0.4 * od / (H * 1.1); }
+    peaks.push({ x: px, h: ph, w: ph * (1.05 + B() * 0.55), f: B() * TAU });
+  }
+  var own = 0;
+  function ridge(x) {                                             // also says whose mountain it is, in own
+    var best = -1e9;
+    for (var q = 0; q < np; q++) {
+      var p = peaks[q], d = Math.abs(wrapX(W, x - p.x));
+      if (d > p.w * 1.3) continue;
+      var h = p.h * (1 - d / p.w) + (d > 1 ? 0.55 * Math.sin(d * 0.85 + p.f) : 0);
+      if (h > best) { best = h; own = q; }
+    }
+    return best;
+  }
+  // on dry land, spruces in small groups and a cabin; on the widest water, a boat
+  var trees = [], z = H / 44 * (big ? 1 : 1.15), x0 = B() * 20, wide = 0, hut = null, tried = 0;
+  for (x = 0; x < L; x += 4) if (ground(x) < ground(wide)) wide = x;
+  while (!hut && tried++ < 60) {
+    x = (0.06 + 0.88 * B()) * L;
+    if (ground(x) > sea + 2 * z && ground(x - 6 * z) > sea + 0.5 && ground(x + 6 * z) > sea + 0.5) hut = { x: x, b: ground(x) - 1.2 * z };
+  }
+  while (x0 < L - 6) {
+    var many = 2 + Math.floor(B() * 5);
+    for (j = 0; j < many && x0 < L - 6; j++) {
+      while (ground(x0) <= sea + 0.8 && x0 < L - 6) x0 += 2;
+      var th = H * (0.24 + B() * 0.24);
+      if (x0 > 6 && x0 < L - 6 && !(hut && Math.abs(x0 - hut.x) < 8 * z + th * 0.28)) trees.push({ x: x0, b: ground(x0) - 1, h: th, w: th * 0.29 });
+      x0 += th * (0.36 + B() * 0.26);
+    }
+    x0 += H * (0.5 + B() * 1.7);
+  }
+  function built(x, y) {                                          // the cabin, or the boat with its sails
+    var d, v;
+    if (hut) {
+      d = Math.abs(x - hut.x); v = y - hut.b;
+      if (v > 0 && v < 9.4 * z && (v < 4.4 * z ? d < 5 * z : d < 6.6 * z * (1 - (v - 4.2 * z) / (5.2 * z)) + 0.3)) return true;
+    }
+    d = wrapX(W, x - wide); v = y - sea;
+    return ground(wide) < sea - 1 && v > -1.5 * z && v < 10 * z && Math.abs(d) < (v < 1.2 * z ? 5.2 * z : 5.6 * z * (1 - v / (10.4 * z)));
+  }
+  function tree(x, y) {                                           // how far into a tree: 0 none, otherwise -1 (left) to 1
+    for (var q = 0; q < trees.length; q++) {
+      var t = trees[q], d = x - t.x;
+      if (Math.abs(d) > t.w + m + 0.4) continue;
+      var v = (y - t.b) / t.h;
+      if (v < 0 || v > 1.06) continue;
+      var tier = ((v - 0.1) / 0.9 * 4) % 1, hw = v > 1 ? 0 : v < 0.1 ? t.w * 0.16 : t.w * (1 - v) * (1.3 - 0.75 * tier) + 0.12;
+      if (Math.abs(d) < hw + m * 0.5) return Math.abs(d) < hw ? (d / hw || 0.01) : 9;
+    }
+    return 0;
+  }
+  var SKY = 1, MOUNT = 2, HILL = 3, SEA = 4, ORB = 5, HALO = 6, orb = null, gnd = 0;
+  function what(x, y) {
+    if (y < m * 0.8 || y > H - m * 0.8) return 0;
+    if (tree(x, y) || built(x, y)) return 0;
+    gnd = ground(x);
+    var low = Math.max(gnd, sea);
+    if (y < low - m) return gnd > sea ? HILL : y < sea - m ? SEA : 0;
+    if (y < low + m) return 0;
+    var rg = ridge(x);
+    if (y < rg - m) return MOUNT;
+    if (y < rg + m) return 0;
+    for (var q = 0; q < orbs.length; q++) {
+      var o = orbs[q], dx = wrapX(W, x - o.x), d = Math.sqrt(dx * dx + (y - o.y) * (y - o.y));
+      if (d < o.halo) { orb = o; return d < o.r ? ORB : d < o.r + m * 1.6 ? 0 : HALO; }
+    }
+    return SKY;
+  }
+  var step = 1.15, n = Math.floor(L / step), p;
+  // the sky: long cuts, broader towards the horizon
+  p = big ? 2.15 : 1.95;
+  for (y = H - p * 0.7; y > sea; y -= p) (function (y, f) {
+    carve(W, n, function (i) { var x = i * step; return [x, y + 0.35 * Math.sin(x * 0.11 + f)]; }, function (x, y) {
+      if (what(x, y) !== SKY) return 0;
+      var l = light(x);
+      return l < 0.16 ? 0.1 * (1 - y / H) : (0.06 + 0.84 * l) * (1.12 - 0.62 * y / H) * (0.82 + 0.18 * Math.sin(x * 0.07 + y * 1.3 + f));
+    }, p, function (x, y) { var l = light(x); return l > 0.12 && l < 0.62 && y < H * (0.86 - 0.6 * Math.abs(l - 0.36)) ? (y < H * 0.5 ? 2 : 1) : 0; }, 19);
+  })(y, B() * TAU);
+  // stars where it is dark
+  for (x = 4; x < L - 4; x += big ? 5 : 6) {
+    y = H * (0.45 + 0.5 * B());
+    var sx = x + (B() - 0.5) * 4, big1 = B() < 0.22;
+    if (sx > W.x0 && sx < W.x1 && light(sx) < 0.3 && B() < 1 - light(sx) * 2 && what(sx, y) === SKY && y < H - 2) starCut(W, sx, y, (big1 ? 1.7 : 0.75) * (big ? 1 : 0.85), 0);
+  }
+  // sun and moon: the disc is cleared, and rays run out from the sun
+  for (j = 0; j < orbs.length; j++) (function (o) {
+    var k2, rays = 30;
+    if (!o.sun) {
+      if (o.x - o.r > W.x0 && o.x + o.r < W.x1) polyCut(W, crescent(o.x, o.y, o.r, [0.94, -0.34], 0.36), o.x + o.r, 0, 0, [o.x, o.y]);
+      return;
+    }
+    for (k2 = -o.r + 0.6; k2 < o.r; k2 += 1.25) (function (dy) {
+      var hw = Math.sqrt(Math.max(0, o.r * o.r - dy * dy));
+      carve(W, 24, function (i) { return [o.x - hw + i / 23 * 2 * hw, o.y + dy]; }, function (x, y) {
+        return what(x, y) === ORB && orb === o ? 1 : 0;
+      }, 1.28, 2, 40);
+    })(k2);
+    for (k2 = 0; k2 < rays; k2++) (function (a, long) {
+      var r0 = o.r + 1.5, r1 = o.r + (o.halo - o.r) * (long ? 0.98 : 0.6);
+      carve(W, 14, function (i) { var r = r0 + (r1 - r0) * i / 13; return [o.x + r * Math.cos(a), o.y + r * Math.sin(a)]; },
+        function (x, y) { return what(x, y) === HALO && orb === o ? 0.95 : 0; }, long ? 1.5 : 1.1, 1, 60);
+    })(k2 / rays * TAU + 0.1, k2 % 2 === 0);
+  })(orbs[j]);
+  // mountains: lit from the left. Close cuts down the lit side and deep snow on top, a few fine ones in the shade.
+  for (i = 0; i < np; i++) (function (pk, me) {
+    var sl = pk.h / pk.w, cs = 1 / Math.sqrt(1 + sl * sl), sn = sl * cs, pm = big ? 1.85 : 1.6, q;
+    if (pk.x + pk.w < W.x0 || pk.x - pk.w > W.x1) return;
+    for (var side = -1; side <= 1; side += 2) for (q = 0; q * pm * (side < 0 ? 1 : 1.25) / cs < pk.h; q++) (function (top, side, q) {
+      var nn = Math.floor(top / sn / 0.9);
+      carve(W, nn, function (i) { return [pk.x + side * i * 0.9 * cs, top - i * 0.9 * sn]; }, function (x, y) {
+        if (what(x, y) !== MOUNT) return 0;
+        ridge(x);
+        if (own !== me) return 0;
+        var snow = pk.h * (0.6 + 0.07 * Math.sin((x - pk.x) * 1.35 + pk.f)), lg = 0.55 + 0.45 * light(x);
+        if (side < 0) return (y > snow ? 1 : 0.62 * (0.35 + 0.65 * y / pk.h)) * (0.7 + 0.3 * lg);
+        return (y > snow ? 0.62 : q % 2 ? 0 : 0.24) * lg;
+      }, pm * (side < 0 ? 1 : 1.25), 0, side < 0 ? 12 : 9);
+    })(pk.h - (q + 0.55) * pm * (side < 0 ? 1 : 1.25) / cs, side, q);
+  })(peaks[i], i);
+  // hills: cuts that follow the ground. Water: short cuts that lie level, brightest under the sun and the moon.
+  p = big ? 1.7 : 1.5;
+  for (j = 0; j < H * 0.36 / p; j++) (function (off, f) {
+    carve(W, n, function (i) { var x = i * step; return [x, ground(x) - off]; },
+      function (x, y) { return what(x, y) === HILL ? 0.62 - 0.3 * off / (H * 0.3) + 0.2 * Math.sin(x * 0.16 + f) : 0; }, p, 1, 11);
+  })((j + 0.7) * p, B() * TAU);
+  for (y = p * 0.8; y < sea; y += p) (function (y, f) {
+    carve(W, n, function (i) { var x = i * step; return [x, y + 0.3 * Math.sin(x * 0.5 + f)]; }, function (x, y) {
+      if (what(x, y) !== SEA) return 0;
+      for (var q = 0; q < orbs.length; q++) if (Math.abs(wrapX(W, x - orbs[q].x)) < orbs[q].r * 1.3) return 1;
+      return 0.34 + 0.4 * Math.sin(x * 0.33 + f * 2);
+    }, p, 3, 8);
+  })(y, B() * TAU);
+  // light on the left of each spruce: one clean cut for each tier, and a thin one on the right of it
+  for (i = 0; i < trees.length; i++) for (j = 0; j < 4; j++) {
+    var tr = trees[i], v0 = 0.1 + 0.225 * j, w0 = tr.w * (1 - v0) * 1.3, y0 = tr.b + tr.h * v0, dy = tr.h * 0.225;
+    if (tr.x - w0 < W.x0 || tr.x + w0 > W.x1) continue;
+    polyCut(W, [tr.x - w0 * 0.1, y0 + dy * 1.1, tr.x - w0 * 0.95, y0 + dy * 0.06, tr.x - w0 * 0.5, y0 + dy * 0.2, tr.x - w0 * 0.08, y0 + dy * 0.5], tr.x, 0, 0, [tr.x, y0]);
+    if (j < 3) polyCut(W, [tr.x + w0 * 0.3, y0 + dy * 0.62, tr.x + w0 * 0.86, y0 + dy * 0.08, tr.x + w0 * 0.42, y0 + dy * 0.42], tr.x + w0 * 0.8, 0, 0, [tr.x + w0 * 0.8, y0]);
+  }
+  function quad(x0, y0, x1, y1, x2, y2, x3, y3, col) { if (Math.min(x0, x3) > W.x0 && Math.max(x1, x2) < W.x1) polyCut(W, [x0, y0, x1, y1, x2, y2, x3, y3], Math.max(x1, x2), col, 0, [x2, y2]); }
+  if (hut) {
+    for (i = 0; i < 5; i++) {                                     // planks, a window, and light along the roof
+      x = hut.x + (-4.3 + i * 1.76) * z; y = hut.b + 0.5 * z;
+      if (i !== 3) quad(x, y, x + 1.4 * z, y, x + 1.4 * z, y + 3.4 * z, x, y + 3.4 * z, 0);
+      else { quad(x, y, x + 1.4 * z, y, x + 1.4 * z, y + 0.9 * z, x, y + 0.9 * z, 0); quad(x, y + 1.3 * z, x + 1.4 * z, y + 1.3 * z, x + 1.4 * z, y + 2.9 * z, x, y + 2.9 * z, 2); }
+    }
+    for (i = 0; i < 4; i++) { x = hut.x - (5.4 - i * 1.25) * z; y = hut.b + (4.7 + i * 0.98) * z; quad(x, y, x + (3.9 - i * 0.9) * z, y, x + (4.1 - i * 0.9) * z, y + 0.5 * z, x + 0.6 * z, y + 0.5 * z, 2); }
+  }
+  if (ground(wide) < sea - 1) {
+    quad(wide + 0.3 * z, sea + 1.7 * z, wide + 3.7 * z, sea + 1.7 * z, wide + 0.5 * z, sea + 8.6 * z, wide + 0.3 * z, sea + 8.6 * z, 0);
+    quad(wide - 2.9 * z, sea + 1.7 * z, wide - 0.3 * z, sea + 1.7 * z, wide - 0.3 * z, sea + 6.6 * z, wide - 0.5 * z, sea + 6.6 * z, 0);
+    quad(wide - 3.6 * z, sea + 0.9 * z, wide + 4.2 * z, sea + 0.9 * z, wide + 4 * z, sea + 0.3 * z, wide - 3.2 * z, sea + 0.3 * z, 2);
+  }
+}
+
+// WAVES. Rows of swells, each in front of the one behind it, steeper on one side. The cuts follow the swell down
+// into the trough, closer and finer as they go; foam runs along the crests, and a little spray hangs over them.
+function carveSea(W) {
+  var B = W.B, H = W.H, L = W.L, big = H > 28, rows = big ? 4 : 3, n = big ? 13 : 14, step = 0.9, N = Math.floor(L / step), rh = H / (rows + 0.35), phs = [], q, j, i;
+  var dusky = daylight(W.hourAt(0)) < 0.62, f0 = B() * TAU;
+  for (q = 0; q <= rows; q++) phs.push(q * 0.41 + B() * 0.25);
+  function away(q, x) { var t = x / L * n + phs[q]; return Math.abs(Math.sin(Math.PI * (t + 0.11 * Math.sin(TAU * t)))); }   // 0 on a crest, 1 in a trough
+  function crest(q, x) { return rh * (q + 1.12) - rh * (0.74 + 0.16 * Math.sin(TAU * 3 * x / L + q * 2 + f0)) * Math.pow(away(q, x), 1.1); }
+  function row(x, y) { for (var q = 0; q < rows; q++) if (y < crest(q, x)) return q; return rows; }
+  var p = big ? 1.7 : 1.5;
+  for (q = 0; q < rows; q++) for (j = 0; j < rh * 2.2 / p; j++) (function (q, j, f) {
+    carve(W, N, function (i) { var x = i * step; return [x, crest(q, x) - 0.7 - j * p]; }, function (x, y) {
+      if (y < 0.5 || y > H - 0.5 || row(x, y) !== q || (q && y < crest(q - 1, x) + 0.7)) return 0;
+      var s = away(q, x);
+      if (j < 2) return clamp01((j ? 0.46 : 0.86) - s) * 2.6;        // foam
+      return Math.max(0, 0.86 - 0.075 * j) * (0.66 + 0.34 * Math.sin(s * 3 + f)) * (1 - 0.15 * s);
+    }, p, j < 2 ? 0 : j % 3 === 0 ? 0 : 3, j < 2 ? 22 : 13);
+  })(q, j, B() * 1.2);
+  for (j = 0; j < H / p; j++) (function (y, f) {                  // the sky behind them
+    carve(W, N, function (i) { return [i * step, y]; }, function (x, y) { return y < H - 0.5 && y > crest(rows - 1, x) + 1.6 ? 0.52 + 0.16 * Math.sin(x * 0.08 + f) : 0; }, p, dusky ? 2 : 1, 20);
+  })(H - 0.9 - j * p, B() * TAU);
+  for (i = 0; i < n * rows * 3; i++) {                             // spray
+    var sx = B() * L, sq = Math.floor(B() * rows), sy = crest(sq, sx) + 1.3 + B() * rh * 0.4, sr = 0.28 + 0.34 * B();
+    if (away(sq, sx) < 0.3 && sy < H - 1 && row(sx, sy) === sq + 1 && sx > W.x0 + 1 && sx < W.x1 - 1 && sq < rows - 1) polyCut(W, [sx - sr, sy, sx, sy + sr, sx + sr, sy, sx, sy - sr], sx + sr, 0, 0, [sx, sy]);
+  }
+}
+
+// THE GRAIN OF THE WOOD: growth rings flowing along the board, bending round its knots.
+function carveGrain(W) {
+  var B = W.B, H = W.H, L = W.L, knots = [], nk = Math.round(L / 95), i, step = 1, N = Math.floor(L / step), y, f1 = B() * TAU, f2 = B() * TAU;
+  for (i = 0; i < nk; i++) knots.push({ x: (i + 0.5 + (B() - 0.5) * 0.6) * L / nk, y: H * (0.3 + 0.4 * B()), r: H * (0.1 + 0.07 * B()) });
+  function flow(x, y0) {                                          // a line that starts at height y0, pushed aside by the knots
+    var y = y0 + 0.9 * Math.sin(TAU * 4 * x / L + f1 + y0 * 0.08) + 0.5 * Math.sin(TAU * 11 * x / L + f2);
+    for (var q = 0; q < nk; q++) {
+      var k = knots[q], dx = wrapX(W, x - k.x) / (k.r * 2.6), dy = y - k.y;
+      if (Math.abs(dx) < 3) y += (dy < 0 ? -1 : 1) * k.r * 1.5 * Math.exp(-dx * dx) * Math.exp(-Math.abs(dy) / (k.r * 2.4));
+    }
+    return y;
+  }
+  var p = H > 28 ? 1.9 : 1.6, row = 0;
+  for (y = p * 0.4; y < H; y += p * 0.82, row++) (function (y0, f, warm) {
+    carve(W, N, function (i) { var x = i * step; return [x, flow(x, y0)]; }, function (x, y) {
+      if (y < 0.5 || y > H - 0.5) return 0;
+      for (var q = 0; q < nk; q++) { var k = knots[q], dx = wrapX(W, x - k.x) / 1.7, dy = y - k.y; if (dx * dx + dy * dy < k.r * k.r * 1.5) return 0; }
+      return 0.5 + 0.34 * Math.sin(x * 0.09 + f);
+    }, p * 0.9, warm, 16);
+  })(y, B() * TAU, row % 3 === 1 ? 1 : 0);
+  for (i = 0; i < nk; i++) for (var r = knots[i].r * 1.02; r > 0.5; r -= 1.2) (function (k, r) {
+    var a0 = B() * TAU, n = Math.max(10, Math.ceil(r * 7));
+    carve(W, n, function (i) { var a = a0 + i / n * TAU; return [k.x + 1.7 * r * Math.cos(a), k.y + r * Math.sin(a)]; },
+      function (x, y) { return y > 0.5 && y < H - 0.5 ? 0.8 : 0; }, 1, 2, 9);
+  })(knots[i], r);
+}
+
+// SCALES: rows of fans, each covering the foot of the ones behind.
+function carveScales(W) {
+  var H = W.H, L = W.L, rows = 4, n = 30, w = L / n, r = w * 0.56, rh = H / (rows - 0.6), q, i, e;
+  function owner(x, y) {                                          // the frontmost fan at a point, as its row and number
+    for (var q = -2; q < rows; q++) {
+      var cy0 = q * rh, sh = q % 2 ? 0.5 : 0, i0 = Math.round(x / w - sh), dx = x - (i0 + sh) * w, dy = y - cy0;
+      if (dy >= 0 && dx * dx + dy * dy < r * r) return q * 1000 + i0;
+    }
+    return -1e6;
+  }
+  for (q = -2; q < rows; q++) for (i = -1; i <= n; i++) for (e = 0; e < 4; e++) (function (q, i, e) {
+    var cx0 = (i + (q % 2 ? 0.5 : 0)) * w, cy0 = q * rh, rr = r * (0.9 - e * 0.23), m = Math.max(8, Math.ceil(rr * 3.4));
+    if (rr < 0.8 || cx0 + r < W.x0 || cx0 - r > W.x1) return;
+    carve(W, m + 1, function (j) { var a = Math.PI - Math.PI * j / m; return [cx0 + rr * Math.cos(a), cy0 + rr * Math.sin(a)]; },
+      function (x, y) { return y > 0.5 && y < H - 0.5 && owner(x, y) === q * 1000 + i ? (e === 0 ? 0.95 : 0.72) : 0; }, e === 0 ? 1.7 : 1.4, e === 0 ? 0 : e === 2 ? 2 : 3, 40);
+  })(q, i, e);
+}
+
+// RAYS: long and short cuts outwards, as round a sun.
+function carveRays(W) {
+  var B = W.B, H = W.H, L = W.L, n = 180, i, k = 2 + Math.floor(B() * 3), f = B() * TAU;
+  for (i = 0; i < n; i++) (function (x, i) {
+    var sw = 0.5 + 0.5 * Math.sin(TAU * x / L * k * 5 + f), y0 = i % 2 ? 1 + H * 0.42 * (1 - sw) : 0.8, y1 = i % 2 ? H - 0.8 : 2 + (H - 3) * (0.35 + 0.6 * sw);
+    var m = Math.max(6, Math.ceil((y1 - y0) / 1.1));
+    carve(W, m + 1, function (j) { return [x, y0 + (y1 - y0) * j / m]; }, function () { return 0.92; }, L / n * 0.62, i % 2 ? 1 : 0, 99);
+  })((i + 0.5) * L / n, i);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   ALMANAC. The sky over the place where the clock hangs (see THE PLACE above), worked out on the tablet.
+     hours    the clear sky as it was: each moment's colours, from the horizon (inside) to overhead (outside).
+              The sun and the moon are stamped in every half hour, as high up as they stood, the moon in its phase,
+              and the times of sunrise and sunset are printed where they fall.
+     minutes  the stars: a band of night sky with nine of the constellations that are highest up this hour, and
+              one more small star for every minute
+     seconds  the moon goes once round the ring, in tonight's phase, over its light on the water
+   The sky is mixed from the palette's five paints: night, deep blue, dusk, sunrise and daylight.
+   --------------------------------------------------------------------------------------------- */
+var M_SKY = 14, M_ORB = 15, M_DOT = 16, M_LINK = 17, M_LABEL = 18, M_GLINT = 19;
+// Each star: right ascension (hours), declination (degrees), brightness (magnitude). Then the lines between them.
+var STARS = {
+  'URSA MAJOR': [[13.79, 49.3, 1.9, 13.4, 54.9, 2.2, 12.9, 56, 1.8, 12.26, 57, 3.3, 11.9, 53.7, 2.4, 11.03, 56.4, 2.3, 11.06, 61.8, 1.8], '01122334455663'],
+  'URSA MINOR': [[2.53, 89.26, 2, 17.54, 86.6, 4.3, 16.77, 82, 4.2, 15.73, 77.8, 4.3, 14.85, 74.2, 2.1, 15.35, 71.8, 3, 16.29, 75.8, 4.9], '01122334455663'],
+  CASSIOPEIA: [[0.15, 59.2, 2.3, 0.68, 56.5, 2.2, 0.95, 60.7, 2.2, 1.43, 60.2, 2.7, 1.91, 63.7, 3.4], '01122334'],
+  CEPHEUS: [[21.31, 62.6, 2.5, 21.48, 70.6, 3.2, 23.66, 77.6, 3.2, 22.83, 66.2, 3.5, 22.18, 58.2, 3.4], '011223344013'],
+  DRACO: [[17.94, 51.5, 2.2, 17.51, 52.3, 2.8, 17.54, 55.2, 4.9, 17.89, 56.9, 3.7, 19.21, 67.7, 3.1, 17.15, 65.7, 3.2, 16.4, 61.5, 2.7, 15.42, 59, 3.3, 14.07, 64.4, 3.7], '011223303445566778'],
+  CYGNUS: [[20.69, 45.3, 1.3, 20.37, 40.3, 2.2, 19.94, 35.1, 3.9, 19.51, 28, 3.1, 19.75, 45.1, 2.9, 20.77, 34, 2.5], '0112234115'],
+  LYRA: [[18.62, 38.8, 0, 18.75, 37.6, 4.3, 18.91, 36.9, 4.2, 18.98, 32.7, 3.3, 18.83, 33.4, 3.5], '0112233441'],
+  AQUILA: [[19.77, 10.6, 2.7, 19.85, 8.9, 0.8, 19.92, 6.4, 3.7, 19.09, 13.9, 3, 19.43, 3.1, 3.4, 19.1, -4.9, 3.4, 20.19, -0.8, 3.2], '011231144516'],
+  ORION: [[5.92, 7.4, 0.5, 5.42, 6.4, 1.6, 5.53, -0.3, 2.2, 5.6, -1.2, 1.7, 5.68, -1.9, 1.8, 5.8, -9.7, 2.1, 5.24, -8.2, 0.1], '0112233440455662'],
+  TAURUS: [[5.44, 28.6, 1.7, 4.48, 19.2, 3.5, 4.33, 15.6, 3.7, 4.6, 16.5, 0.9, 5.63, 21.1, 3, 4.01, 12.5, 3.5], '0112233425'],
+  GEMINI: [[7.58, 31.9, 1.6, 7.76, 28, 1.1, 6.73, 25.1, 3.1, 6.38, 22.5, 2.9, 7.34, 22, 3.5, 7.07, 20.6, 4, 6.63, 16.4, 1.9], '010223144556'],
+  AURIGA: [[5.28, 46, 0.1, 5.99, 44.9, 1.9, 6, 37.2, 2.6, 5.44, 28.6, 1.7, 4.95, 33.2, 2.7], '0112233440'],
+  PERSEUS: [[3.08, 53.5, 2.9, 3.41, 49.9, 1.8, 3.72, 47.8, 3, 3.96, 40, 2.9, 3.9, 31.9, 2.9, 3.14, 41, 2.1], '0112233415'],
+  ANDROMEDA: [[0.14, 29.1, 2.1, 0.66, 30.9, 3.3, 1.16, 35.6, 2.1, 2.07, 42.3, 2.1, 0.95, 38.5, 3.9], '01122324'],
+  PEGASUS: [[23.08, 15.2, 2.5, 23.06, 28.1, 2.4, 0.14, 29.1, 2.1, 0.22, 15.2, 2.8, 22.69, 10.8, 3.4, 22.17, 6.2, 3.5, 21.74, 9.9, 2.4], '01122330044556'],
+  'BOÖTES': [[14.26, 19.2, 0, 14.75, 27.1, 2.4, 15.26, 33.3, 3.5, 15.03, 40.4, 3.5, 14.53, 38.3, 3, 14.53, 30.4, 3.6], '011223344550'],
+  'CORONA BOREALIS': [[15.55, 31.4, 4.1, 15.46, 29.1, 3.7, 15.58, 26.7, 2.2, 15.71, 26.3, 3.8, 15.83, 26.1, 4.6, 15.96, 26.9, 4.1], '0112233445'],
+  HERCULES: [[16.71, 38.9, 3.5, 16.69, 31.6, 2.8, 17, 30.9, 3.9, 17.25, 36.8, 3.2, 16.5, 21.5, 2.8, 17.25, 24.8, 3.1], '011223301425'],
+  LEO: [[10.14, 12, 1.4, 10.33, 19.8, 2.1, 10.28, 23.4, 3.4, 9.76, 23.8, 3, 11.24, 20.5, 2.6, 11.82, 14.6, 2.1, 11.24, 15.4, 3.3], '0112231445566046'],
+  VIRGO: [[11.84, 1.8, 3.6, 12.69, -1.4, 2.7, 12.93, 3.4, 3.4, 13.04, 11, 2.8, 13.42, -11.2, 1, 13.58, -0.6, 3.4], '011223142554'],
+  DELPHINUS: [[20.55, 11.3, 4, 20.63, 14.6, 3.6, 20.66, 15.9, 3.8, 20.78, 16.1, 3.9, 20.72, 15.1, 4.4], '0112233441'],
+  ARIES: [[2.83, 27.3, 3.6, 2.12, 23.5, 2, 1.91, 20.8, 2.6, 1.89, 19.3, 3.9], '011223'],
+  CANCER: [[8.78, 28.8, 4, 8.72, 21.5, 4.7, 8.75, 18.2, 3.9, 8.98, 11.9, 4.3, 8.28, 9.2, 3.5], '01122324'],
+  'CANIS MAJOR': [[6.38, -18, 2, 6.75, -16.7, -1.4, 7.14, -26.4, 1.8, 6.98, -29, 1.5, 7.4, -29.3, 2.5], '01122324'],
+  CORVUS: [[12.26, -17.5, 2.6, 12.5, -16.5, 2.9, 12.57, -23.4, 2.6, 12.17, -22.6, 3, 12.14, -24.7, 4], '0112233034'],
+  LIBRA: [[14.85, -16, 2.8, 15.28, -9.4, 2.6, 15.59, -14.8, 3.9, 15.07, -25.3, 3.3], '01122003'],
+  SCORPIUS: [[16.09, -19.8, 2.6, 16.01, -22.6, 2.3, 15.98, -26.1, 2.9, 16.49, -26.4, 1, 16.84, -34.3, 2.3, 16.9, -42.4, 3.6, 17.62, -43, 1.9, 17.56, -37.1, 1.6], '01121334455667'],
+  SAGITTARIUS: [[18.1, -30.4, 3, 18.35, -29.8, 2.7, 18.4, -34.4, 1.9, 19.04, -29.9, 2.6, 19.12, -27.7, 3.3, 18.92, -26.3, 2, 18.76, -27, 3.2, 18.47, -25.4, 2.8], '0102122334455636677161'],
+  CRUX: [[12.44, -63.1, 0.8, 12.52, -57.1, 1.6, 12.8, -59.7, 1.3, 12.25, -58.7, 2.8], '0123'],
+  CENTAURUS: [[14.66, -60.8, -0.1, 14.06, -60.4, 0.6, 13.66, -53.5, 2.3, 13.93, -47.3, 2.5, 12.69, -49, 2.2, 14.11, -36.4, 2.1], '0212233524'],
+  CARINA: [[6.4, -52.7, -0.7, 9.22, -69.7, 1.7, 9.28, -59.3, 2.2, 8.38, -59.5, 1.9], '01122330']
+};
+
+function skyColours(look) {
+  var P = [], i, M = mix3;
+  for (i = 0; i < 5; i++) P.push(rgbOf(paintOf(look, i)));
+  // at each height of the sun: the colours at the horizon, a third of the way up, and overhead
+  return [[-18, M(P[0], P[1], 0.3), M(P[0], P[1], 0.1), P[0]],
+          [-12, M(P[1], P[2], 0.12), M(P[0], P[1], 0.55), M(P[0], P[1], 0.14)],
+          [-6, M(P[2], P[3], 0.3), M(P[1], P[2], 0.42), M(P[0], P[1], 0.75)],
+          [-1.5, P[3], M(M(P[1], P[4], 0.3), P[2], 0.55), M(P[1], P[4], 0.1)],
+          [3, M(P[3], P[4], 0.35), M(M(P[1], P[4], 0.62), P[3], 0.22), M(P[1], P[4], 0.28)],
+          [12, M(P[4], P[3], 0.12), M(P[1], P[4], 0.72), M(P[1], P[4], 0.38)],
+          [40, P[4], M(P[1], P[4], 0.62), M(P[1], P[4], 0.26)]];
+}
+function skyAt(C, h) {
+  var i = 0, last = C.length - 1;
+  if (h <= C[0][0]) return C[0].slice(1);
+  if (h >= C[last][0]) return C[last].slice(1);
+  while (h > C[i + 1][0]) i++;
+  var t = (h - C[i][0]) / (C[i + 1][0] - C[i][0]);
+  return [mix3(C[i][1], C[i + 1][1], t), mix3(C[i][2], C[i + 1][2], t), mix3(C[i][3], C[i + 1][3], t)];
+}
+// How many slices the sky of each ring is made of, and how far each reaches back under the one before (an angle).
+// Anything on the sky waits until every slice that touches it is there: f is where it ends, going round.
+var SLICES = { hours: 360, minutes: 240, seconds: 240 }, SEAMLESS = 0.0045;
+function onSky(R, f) { var N = SLICES[R.name]; return (Math.floor((f + SEAMLESS / TAU) * N) + 1) / N + 1e-6; }
+function sliceOf(R, i, N, sky) { return { kind: M_SKY, w: (i + 1) / N, a0: -Math.PI / 2 + i / N * TAU, a1: -Math.PI / 2 + (i + 1) / N * TAU, first: i === 0, ri: R.ri, ro: R.ro, s: [css3(sky[0]), css3(sky[1]), css3(sky[2])] }; }
+function dotAt(R, f, r, size, a, col, glow) { return { kind: M_DOT, w: onSky(R, f + size * (glow ? 2.1 : 1.1) / (TAU * r)), x: 200 + r * Math.cos(f * TAU - Math.PI / 2), y: 200 + r * Math.sin(f * TAU - Math.PI / 2), s: size, a: a, col: col, glow: glow || 0 }; }
+
+function makeAlmanac(R, seed, look) {
+  var B = rng(seed ^ 0x510e527f), ring = newRing(look), sp = spanOf(look), C = skyColours(look), marks = [], st = new Date(look.start), i, j;
+  var pale = rgbOf([PALETTES[look.pal].p[4][0], PALETTES[look.pal].p[4][1], Math.max(84, PALETTES[look.pal].p[4][2])]), gold = rgbOf([PALETTES[look.pal].p[3][0], Math.min(94, PALETTES[look.pal].p[3][1] + 12), 62]), deep = rgbOf(paintOf(look, 0));
+  if (look.pal === 'sumi') pale = [236, 238, 242];
+  var white = mix3(pale, [255, 255, 255], 0.6), lite = css3(white), rw = R.ro - R.ri;
+  function inSpan(f) { return f >= sp[0] - 1e-9 && f < sp[1] - 1e-9; }
+  if (R.period === 'half') {
+    var N = SLICES.hours, hb = st.getHours() >= 12 ? 12 : 0, y = st.getFullYear(), mo = st.getMonth(), da = st.getDate(), H = [];
+    var at = function (f) { return new Date(y, mo, da, hb, 0, Math.round(f * 43200)).getTime(); };
+    for (i = 0; i <= N; i++) H.push(sunHeight(at(i / N)));
+    for (i = 0; i < N; i++) if (inSpan(i / N)) marks.push(sliceOf(R, i, N, skyAt(C, (H[i] + H[i + 1]) / 2)));
+    // stars in the dark hours, fewer towards the horizon
+    for (i = 0; i < 520; i++) {
+      var f = B(), up = Math.pow(B(), 0.7), sz = 0.28 + 0.75 * Math.pow(B(), 4), dark = clamp01((-6 - H[Math.round(f * N)]) / 9), p = B();
+      if (p < dark && inSpan(f)) marks.push(dotAt(R, f, R.ri + 3 + up * (rw - 5), sz, 0.4 + 0.5 * B(), lite));
+    }
+    // the sun and the moon, every half hour
+    for (i = 0; i < 24; i++) {
+      var fo = (i + 0.5) / 24, t = at(fo), sh = sunHeight(t), mh = moonHeight(t), age = moonAge(t), lit = (1 - Math.cos(age * TAU)) / 2;
+      if (!inSpan(fo)) continue;
+      if (sh > -1) marks.push(orbAt(R, fo, sh, 3, { sun: 1, col: css3(mix3(gold, white, 0.12 + 0.4 * clamp01(sh / 45))), glow: css3(mix3(gold, white, 0.5), 0.42) }));
+      if (mh > -1 && lit > 0.03) marks.push(orbAt(R, fo, mh, 2.7, { sun: 0, age: age, a: sh > -4 ? 0.6 : 0.96, col: lite, dark: css3(mix3(deep, white, 0.12), sh > -4 ? 0 : 0.5) }));
+    }
+    // sunrise and sunset, to the minute
+    var was = sunHeight(at(0)) + 0.833;
+    for (i = 1; i <= 720; i++) {
+      var f1 = i / 720, now = sunHeight(at(f1)) + 0.833;
+      if ((was < 0) !== (now < 0)) {
+        var ft = (i - 1 + was / (was - now)) / 720, mn = Math.round(ft * 720), hh = hb + Math.floor(mn / 60);
+        var side = (ft - sp[0]) * TAU * R.ro < 24 ? 1 : -1;          // before the line, so it can be read at once, if there is room
+        if (inSpan(ft)) marks.push({ kind: M_LABEL, w: onSky(R, ft + (side > 0 ? 20 : 0.8) / (TAU * R.ri)), line: [R.ri, R.ro], a: ft * TAU - Math.PI / 2,
+          txt: (CFG.h12 ? (hh % 12 === 0 ? 12 : hh % 12) : hh % 24) + ':' + pad2(mn % 60), r: R.ro - 5.4, side: side, size: 5.3, sp: 0.15, col: lite, al: 0.96 });
+      }
+      was = now;
+    }
+  } else if (R.period === 'hour') {
+    var Nm = SLICES.minutes, sk = [mix3(C[0][1], C[0][2], 0.4), C[0][2], C[0][3]];
+    for (i = 0; i < Nm; i++) marks.push(sliceOf(R, i, Nm, sk));
+    for (i = 0; i < 260; i++) { var rr = R.ri + 1.5 + B() * (rw - 3); marks.push(dotAt(R, B(), rr, 0.22 + 0.2 * B(), 0.22 + 0.3 * B(), lite)); }
+    for (i = 0; i < 60; i++) marks.push(dotAt(R, (i + 0.2 + 0.55 * B()) / 60, R.ri + 3 + B() * (rw - 6), 0.5 + 0.2 * B(), 0.75, lite));
+    constellations(R, B, look.start + 1800000, marks, lite);
+  } else {
+    var Ns = SLICES.seconds, sea = [mix3(C[0][1], C[0][3], 0.2), mix3(C[0][1], C[0][3], 0.55), mix3(deep, C[0][1], 0.5)];
+    for (i = 0; i < Ns; i++) marks.push(sliceOf(R, i, Ns, sea));
+    for (i = 0; i < 300; i++) {                                   // light on the water, most of it under the moon
+      var fg = B(), off = (B() + B() + B() - 1.5) / 1.5, rg = (R.ri + R.ro) / 2 + off * (rw / 2 - 1), ln = (1.2 + 4.6 * B()) * (1 - 0.5 * Math.abs(off)) / rg;
+      marks.push({ kind: M_GLINT, w: onSky(R, fg + 0.002), a0: fg * TAU - Math.PI / 2 - ln, a1: fg * TAU - Math.PI / 2, r: rg, lw: 0.35 + 0.5 * B(), col: lite, al: (0.2 + 0.6 * B()) * (1 - 0.6 * Math.abs(off)) });
+    }
+    ring.moon = { age: moonAge(look.start), col: lite, dark: css3(mix3(deep, white, 0.16)), rim: css3(mix3(deep, white, 0.4)) };
+  }
+  return series(ring, marks);
+}
+function orbAt(R, f, h, size, m) {                                // as high in the band as it stands in the sky
+  var r = R.ri + 1.2 + (R.ro - R.ri - 4.5) * Math.pow(clamp01((h + 1) / 70), 0.8), a = f * TAU - Math.PI / 2;
+  m.kind = M_ORB; m.w = onSky(R, f + size * (m.sun ? 1.8 : 1.1) / (TAU * r)); m.x = 200 + r * Math.cos(a); m.y = 200 + r * Math.sin(a); m.s = size;
+  return m;
+}
+// The constellations that are highest up, side by side round the ring. Each is turned so that its longer side
+// follows the ring, with its northern side upwards on the screen as far as possible. It is never mirrored.
+function constellations(R, B, t, marks, col) {
+  var all = [], name, i, j, NC = 9, rm = (R.ri + R.ro) / 2, H = R.ro - R.ri - 10.5, room = TAU * rm / NC - 7;
+  for (name in STARS) if (STARS.hasOwnProperty(name)) {
+    var S = STARS[name][0], vx = 0, vy = 0, vz = 0;
+    for (i = 0; i < S.length; i += 3) { var ra = S[i] * 15 * DEG, de = S[i + 1] * DEG; vx += Math.cos(de) * Math.cos(ra); vy += Math.cos(de) * Math.sin(ra); vz += Math.sin(de); }
+    var vl = Math.sqrt(vx * vx + vy * vy + vz * vz), ra0 = Math.atan2(vy, vx), de0 = Math.asin(vz / vl);
+    all.push({ name: name, S: S, L: STARS[name][1], ra: ra0, de: de0, h: heightOf(ra0 / DEG, de0 / DEG, t) });
+  }
+  all.sort(function (a, b) { return b.h - a.h; });
+  // nine of the twelve highest, in a new order every hour
+  var pool = all.slice(0, 12);
+  for (i = pool.length - 1; i > 0; i--) { j = Math.floor(B() * (i + 1)); var x = pool[i]; pool[i] = pool[j]; pool[j] = x; }
+  for (i = 0; i < NC; i++) oneConstellation(R, pool[i], (i + 0.5) / NC * TAU - Math.PI / 2, room, H, marks, col);
+}
+function oneConstellation(R, c, am, W, H, marks, col) {
+  var u = [], v = [], n = c.S.length / 3, i, mu = 0, mv = 0, sxx = 0, syy = 0, sxy = 0, rm = R.ri + 7.5 + H / 2 + 1;
+  for (i = 0; i < n; i++) {                                       // flat, as seen from the ground: north up, east to the left
+    var ra = c.S[3 * i] * 15 * DEG - c.ra, de = c.S[3 * i + 1] * DEG, k = Math.sin(c.de) * Math.sin(de) + Math.cos(c.de) * Math.cos(de) * Math.cos(ra);
+    u.push(-Math.cos(de) * Math.sin(ra) / k); v.push(-(Math.cos(c.de) * Math.sin(de) - Math.sin(c.de) * Math.cos(de) * Math.cos(ra)) / k);
+    mu += u[i] / n; mv += v[i] / n;
+  }
+  for (i = 0; i < n; i++) { sxx += (u[i] - mu) * (u[i] - mu); syy += (v[i] - mv) * (v[i] - mv); sxy += (u[i] - mu) * (v[i] - mv); }
+  var axis = 0.5 * Math.atan2(2 * sxy, sxx - syy), turn = am + Math.PI / 2 - axis;
+  if (Math.cos(turn) < 0) turn += Math.PI;                        // north upwards rather than down
+  var ct = Math.cos(turn - am - Math.PI / 2), stn = Math.sin(turn - am - Math.PI / 2), a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9, X = [], Y = [];
+  for (i = 0; i < n; i++) {                                       // along the ring, and inwards
+    X.push(u[i] * ct - v[i] * stn); Y.push(u[i] * stn + v[i] * ct);
+    a0 = Math.min(a0, X[i]); a1 = Math.max(a1, X[i]); b0 = Math.min(b0, Y[i]); b1 = Math.max(b1, Y[i]);
+  }
+  var sc = Math.min(W / (a1 - a0), (H - 3) / (b1 - b0)), F = [], Pt = [];
+  for (i = 0; i < n; i++) {
+    var r = rm - (Y[i] - (b0 + b1) / 2) * sc, an = am + (X[i] - (a0 + a1) / 2) * sc / rm, m = c.S[3 * i + 2];
+    var f = (an + Math.PI / 2) / TAU, d = dotAt(R, f, r, Math.max(0.75, 1.95 - 0.34 * m), 1, col, m < 1.6 ? 1 : 0);
+    Pt.push(d); F.push(d.w); marks.push(d);
+  }
+  for (i = 0; i < c.L.length; i += 2) {
+    var p = +c.L.charAt(i), q = +c.L.charAt(i + 1);
+    marks.push({ kind: M_LINK, w: Math.max(F[p], F[q]) + 1e-5, a: Pt[p], b: Pt[q], col: col });
+  }
+  marks.push({ kind: M_LABEL, w: onSky(R, (am + Math.PI / 2) / TAU + c.name.length * 2 / (TAU * R.ri)), a: am, txt: c.name, r: R.ri + 4.6, side: 0, size: 3.9, sp: 0.75, col: col, al: 0.72 });
+}
+
+// The almanac's rings before they are painted: a scale, like the edge of an astrolabe. Moss only has bare stone, with a faint line.
+function scaleSVG(R, ticks) {
+  var p = '', i, n = R.period === 'half' ? 48 : 60, big = R.period === 'half' ? 4 : 5;
+  for (i = 0; i < n && ticks; i++) {
+    var a = -Math.PI / 2 + i / n * TAU, r = R.ri + (i % big ? 1.6 : 3.6);
+    p += 'M' + (200 + R.ri * Math.cos(a)).toFixed(2) + ',' + (200 + R.ri * Math.sin(a)).toFixed(2) + 'L' + (200 + r * Math.cos(a)).toFixed(2) + ',' + (200 + r * Math.sin(a)).toFixed(2);
+  }
+  return svgOf(['<circle class="ol" cx="200" cy="200" r="' + R.ri + '"/><circle class="ol" cx="200" cy="200" r="' + R.ro + '"/>' + (p ? '<path class="ol" d="' + p + '"/>' : '')]);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   MOSS. Neither drawn nor worked out: grown, on stone. It spreads round the ring and stops at now.
+     hours    lichens, each growing outwards from where it took hold, lobe by lobe
+     minutes  star moss, each tuft opening in three steps
+     seconds  spores, let go in little clouds
+   The season decides which of the five paints there is most of: fresh green in spring, deep green in summer, rust
+   in autumn, pale and touched with frost in winter (and the other way round in the southern half of the world).
+   When a ring is full it dries out, crumbles and blows away.
+   --------------------------------------------------------------------------------------------- */
+var M_FILM = 20, M_LICHEN = 21, M_TUFT = 22, M_SPORE = 23, M_FROST = 24;
+// How much of each season there is on a day, adding up to 1: winter, spring, summer, autumn.
+function seasons(day) {
+  var a = TAU * (((day || 0) + 3653 - 15) % 365.2425) / 365.2425 + (PLACE.lat < 0 ? Math.PI : 0), c = Math.cos(a), s = Math.sin(a);
+  return [c > 0 ? c * c : 0, s > 0 ? s * s : 0, c < 0 ? c * c : 0, s < 0 ? s * s : 0];
+}
+function mossWeights(S) {
+  var T = [[0.9, 1.2, 0.35, 0.5, 2.6], [0.6, 1.3, 2.6, 0.35, 0.5], [1.1, 2.5, 1.5, 0.45, 0.35], [0.9, 1, 0.6, 2.4, 0.6]], w = [0, 0, 0, 0, 0];
+  for (var i = 0; i < 4; i++) for (var j = 0; j < 5; j++) w[j] += T[i][j] * S[i];
+  return w;
+}
+// Places scattered over the band, none too close to another. big: the largest first. Each is [x along, y out, size].
+function scatter(B, L, H, sizes, tries, close) {
+  var out = [], cell = 8, grid = {}, i, j, q;
+  for (i = 0; i < tries; i++) {
+    var s = sizes(i / tries), x = s * 0.9 + B() * (L - s * 1.8), y = B() * H, gx = Math.floor(x / cell), ok = true;
+    for (j = gx - 4; j <= gx + 4 && ok; j++) {
+      var g = grid[j];
+      if (g) for (q = 0; q < g.length; q++) { var d = g[q], dx = d[0] - x, dy = d[1] - y, m = (d[2] + s) * close; if (dx * dx + dy * dy < m * m) { ok = false; break; } }
+    }
+    if (!ok) continue;
+    var p = [x, y, s];
+    out.push(p); (grid[gx] = grid[gx] || []).push(p);
+  }
+  return out;
+}
+function makeMoss(R, seed, look) {
+  var B = rng(seed ^ 0x9b05688c), ring = newRing(look), sp = spanOf(look), S = seasons(look.day), w = mossWeights(S), marks = [], i, j;
+  var rm = (R.ri + R.ro) / 2, L = TAU * rm, H = R.ro - R.ri, P = [], dk = isDark(look.tone);
+  for (i = 0; i < 5; i++) P.push(paintOf(look, i));
+  function XY(m, x, y) { var a = x / rm - Math.PI / 2, r = R.ri + y; m.x = 200 + r * Math.cos(a); m.y = 200 + r * Math.sin(a); m.a = a; return m; }
+  function inSpan(x) { return x >= sp[0] * L && x < sp[1] * L; }
+  function shade(c, dl) { return hsl(c[0] + (B() - 0.5) * 8, c[1] + (B() - 0.5) * 8, c[2] + dl); }
+  // first a thin film of green over the stone, in fine specks
+  var nf = Math.round(L * H / (R.period === 'minute' ? 34 : 24));
+  for (i = 0; i < nf; i++) {
+    var fx = 2.5 + B() * (L - 5);
+    if (inSpan(fx)) marks.push(XY({ kind: M_FILM, w: (fx + 3.4) / L, id: i, col: shade(P[B() < 0.65 ? 1 : 0], dk ? 2 : 6), al: dk ? 0.34 : 0.3 }, fx, B() * H));
+  }
+  if (R.period === 'half') {
+    var pl = scatter(B, L, H, function (t) { return t < 0.04 ? 9 + B() * 5 : t < 0.2 ? 5.5 + B() * 3 : 2.2 + B() * 2.6; }, 5200, 0.84);
+    for (i = 0; i < pl.length; i++) {
+      var p = pl[i], ci = pickW(B, w), c = P[ci], steps = Math.max(3, Math.round(p[2] / 0.85)), id = Math.floor(B() * 1e6);
+      if (!inSpan(p[0])) continue;
+      // lobed (a leafy rosette), crust (a flat patch, cracked, with a dark edge), or cups
+      var q = B(), lich = XY({ kind: 0, s: p[2], n: steps, type: p[2] > 4.5 && q < 0.4 ? 1 : q > 0.8 ? 2 : 0, id: id, lob: 5 + Math.floor(p[2] * 0.9 + B() * 3), ph: B() * TAU,
+        cols: [shade(c, -11), shade(c, -3), shade(c, 4), shade(c, 11)], edge: hsl(P[0][0], P[0][1], P[0][2] - 4), cup: hsl(P[3][0], P[3][1] + 6, P[3][2] - 4) }, p[0], p[1]);
+      for (j = 1; j <= steps; j++) marks.push({ kind: M_LICHEN, w: (p[0] + p[2] * j / steps) / L, l: lich, j: j });
+    }
+  } else if (R.period === 'hour') {
+    // it grows in colonies, each mostly of one colour
+    var col = [], tf = scatter(B, L, H, function (t) { return t < 0.25 ? 3.4 + B() * 1.2 : 2 + B() * 1.4; }, 6500, 0.47);
+    for (i = 0; i < 64; i++) col.push([B() * L, B() * H * 1.6 - H * 0.3, pickW(B, w)]);
+    for (i = 0; i < tf.length; i++) {
+      var t = tf[i], best = 1e9, ti = 0;
+      for (j = 0; j < col.length; j++) { var cd = Math.abs(t[0] - col[j][0]); cd = Math.min(cd, L - cd); cd = cd * cd + Math.pow((t[1] - col[j][1]) * 0.9, 2) + B() * 40; if (cd < best) { best = cd; ti = col[j][2]; } }
+      if (B() < 0.08) ti = pickW(B, w);
+      var tc = P[ti], nb = 11 + Math.floor(B() * 5), ph = B() * TAU, tid = Math.floor(B() * 1e6), dl = (B() - 0.5) * 8;
+      if (!inSpan(t[0])) continue;
+      var cs = [shade(tc, dl - 12), shade(tc, dl - 3), shade(tc, dl + 8)], tip = B() < S[0] * 0.5 ? hsl(P[4][0], P[4][1], Math.max(P[4][2], 82)) : shade(tc, dl + 16);
+      marks.push(XY({ kind: M_FILM, w: (t[0] + t[2]) / L, s: t[2] * 0.8, col: hsl(P[0][0], P[0][1], Math.min(tc[2], 60) * 0.55), al: ti === 4 ? 0.22 : 0.5 }, t[0], t[1]));
+      for (j = 1; j <= 3; j++) marks.push(XY({ kind: M_TUFT, w: (t[0] + t[2]) / L + (j - 1) * 0.004, s: t[2] * (0.4 + 0.2 * j), nb: nb, ph: ph, cs: cs, tip: tip, id: tid, last: j === 3 }, t[0], t[1]));
+    }
+  } else {
+    for (i = 0; i < 300; i++) {                                   // five small clouds a second
+      var x0 = 1.5 + (i + B()) / 300 * (L - 5), y0 = 1 + B() * (H - 2), sc = P[pickW(B, w)], many = 10 + Math.floor(B() * 7), wide = 2.4 + B() * 3.4;
+      for (var k = 0; k < many; k++) {
+        var rr = Math.pow(B(), 0.75) * wide, an = B() * TAU, sx = x0 + rr * Math.cos(an) * 1.2, sy = y0 + rr * Math.sin(an), sz = 0.34 + 1.35 * Math.pow(B(), 1.9);
+        if (sy < 0.4 || sy > H - 0.4 || sx < 0 || sx > L - 0.6) continue;
+        marks.push(XY({ kind: M_SPORE, w: (sx + sz) / L, s: sz, col: shade(sc, (B() - 0.5) * 16), hi: shade(sc, 20), al: 0.8 + 0.2 * B() }, sx, sy));
+      }
+    }
+  }
+  // frost
+  var ice = R.period === 'minute' ? 0 : Math.round(L * H / 95 * S[0]);
+  for (i = 0; i < ice; i++) {
+    var ix = B() * L, is = 0.7 + B() * 1.3;
+    if (inSpan(ix)) marks.push(XY({ kind: M_FROST, w: (ix + 14) / L, s: is, ph: B() * TAU, col: dk ? 'rgba(225,236,244,0.8)' : 'rgba(255,255,255,0.92)' }, ix, B() * H));
+  }
+  return series(ring, marks);
+}
+
+/* ---------------------------------------------------------------------------------------------
+   RELAY. Twelve hours, twelve styles. Each hour on the hours ring is a panel of its own, done by a different
+   style, and nobody sees it before its hour comes. The minutes and seconds rings are done by whoever has this
+   hour. They all share one palette. Each half of the day has its own order, and each style gets one turn in it.
+   --------------------------------------------------------------------------------------------- */
+var HANDS = ['oil', 'water', 'crayon', 'paper', 'mosaic', 'ink', 'ren', 'ledger', 'knit', 'wood', 'almanac', 'moss'];
+var PANEL_GAP = 1.1;                         // half of the paper left between two panels
+function relayOrder(key) {
+  var B = rng(seedOf(key, 0x1f83d9ab)), o = HANDS.slice(0), i, j, t;
+  for (i = o.length - 1; i > 0; i--) { j = Math.floor(B() * (i + 1)); t = o[i]; o[i] = o[j]; o[j] = t; }
+  return o;
+}
+function handFor(now) {
+  var h = now.getHours();
+  return relayOrder((now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate()) * 10 + (h >= 12 ? 1 : 0))[h % 12];
+}
+function makeRelay(R, seed, weightsAt, look, hourAt) {
+  var o = relayOrder(look.key), ring = newRing(look), k, i;
+  ring.panels = [];
+  for (k = 0; k < K; k++) {
+    var lk = {}, n;
+    for (n in look) if (look.hasOwnProperty(n)) lk[n] = look[n];
+    lk.style = o[k]; lk.panel = k;
+    var p = makeRing(R, seed ^ imul(k + 1, 0x2C1B3C6D), weightsAt, lk, hourAt), g = PANEL_GAP / ((R.ri + R.ro) / 2);
+    for (i = 0; i < p.fields.length; i++) {
+      var f = p.fields[i];
+      f.look = lk; f.pan = [-Math.PI / 2 + k / K * TAU + g, -Math.PI / 2 + (k + 1) / K * TAU - g];
+      f.w0 = Math.max(f.w0, k / K);
+      ring.fields.push(f);
+    }
+    ring.panels.push(p);
+  }
+  return ring;
+}
+// The frames of the twelve panels.
+function panelsSVG(R) {
+  var p = '', k, g = PANEL_GAP / ((R.ri + R.ro) / 2);
+  function xy(a, r) { return (200 + r * Math.cos(a)).toFixed(2) + ',' + (200 + r * Math.sin(a)).toFixed(2); }
+  for (k = 0; k < K; k++) {
+    var a = -Math.PI / 2 + k / K * TAU + g, b = -Math.PI / 2 + (k + 1) / K * TAU - g;
+    p += 'M' + xy(a, R.ri) + 'L' + xy(a, R.ro) + 'A' + R.ro + ',' + R.ro + ' 0 0 1 ' + xy(b, R.ro) + 'L' + xy(b, R.ri) + 'A' + R.ri + ',' + R.ri + ' 0 0 0 ' + xy(a, R.ri) + 'Z';
+  }
+  return svgOf(['<path class="fr" d="' + p + '"/>']);
+}
+// What is being worked on now: the ring itself, or in Relay this hour's panel.
+function partOf(R) { var g = R.ring; return g.panels ? g.panels[Math.min(K - 1, Math.floor(R.shown * K + 1e-9))] : g; }
 
 /* ---------------------------------------------------------------------------------------------
    DRAWING THE MARKS. Positions are in the 400 box; CUR is the layer being painted on.
@@ -1530,6 +2481,10 @@ function clipRing(c, R) {
   var m = CUR.half * CUR.k, R1 = (R.ro + 1.3) * CUR.k, R0 = Math.max(0, R.ri - 1.3) * CUR.k;
   c.beginPath(); c.moveTo(m + R1, m); c.arc(m, m, R1, 0, 2 * Math.PI, false); c.moveTo(m + R0, m); c.arc(m, m, R0, 2 * Math.PI, 0, true); c.clip();
 }
+function clipPanel(c, R, p) {
+  var m = CUR.half * CUR.k;
+  c.beginPath(); c.arc(m, m, (R.ro + 0.6) * CUR.k, p[0], p[1], false); c.arc(m, m, (R.ri - 0.6) * CUR.k, p[1], p[0], true); c.closePath(); c.clip();
+}
 
 function drawMark(c, f, m, ta, tb) {
   switch (m.kind) {
@@ -1543,6 +2498,20 @@ function drawMark(c, f, m, ta, tb) {
     case M_PEN: drawPen(c, m, ta); break;
     case M_HATCH: drawHatch(c, m, ta); break;
     case M_CELL: drawCell(c, m); break;
+    case M_STITCH: drawStitch(c, m); break;
+    case M_BLOCK: drawBlock(c, m); break;
+    case M_GOUGE: drawGouge(c, m); break;
+    case M_SKY: drawSky(c, m); break;
+    case M_ORB: drawOrb(c, m); break;
+    case M_DOT: drawDot(c, m); break;
+    case M_LINK: drawLink(c, m); break;
+    case M_LABEL: drawLabel(c, m); break;
+    case M_GLINT: drawGlint(c, m); break;
+    case M_FILM: drawFilm(c, m); break;
+    case M_LICHEN: drawLichen(c, m); break;
+    case M_TUFT: drawTuft(c, m); break;
+    case M_SPORE: drawSpore(c, m); break;
+    case M_FROST: drawFrost(c, m); break;
   }
   drawn++;
 }
@@ -1708,8 +2677,8 @@ function drawCell(c, m) {
   c.restore();
 }
 // The cursor on the cell being worked on, with the small square handle at its corner, as in a spreadsheet.
-function drawCursor(R, c) {
-  var S = R.ring.sheet, i = Math.min(S.n - 1, Math.floor(R.shown * S.n + 1e-9)), q = S.cells[i], k = CUR.k, o = CUR.half * k;
+function drawCursor(R, P, c) {
+  var S = P.sheet, i = Math.min(S.n - 1, Math.floor(R.shown * S.n + 1e-9)), q = S.cells[i], k = CUR.k, o = CUR.half * k;
   var pp = paperFor(applied.pal, applied.tone), P0 = PALETTES[applied.pal].p[0], sel = isDark(applied.tone) ? pp.ink : hsl(P0[0], P0[1], P0[2]);
   c.globalAlpha = 1; c.lineJoin = 'miter'; c.strokeStyle = sel; c.lineWidth = 1.15 * k;
   c.beginPath(); c.arc(o, o, q[3] * k, q[0], q[1], false); c.arc(o, o, q[2] * k, q[1], q[0], true); c.closePath(); c.stroke();
@@ -1718,6 +2687,249 @@ function drawCursor(R, c) {
   c.fillStyle = pp.bg; c.fillRect(-s - b, -s - b, 2 * (s + b), 2 * (s + b));
   c.fillStyle = sel; c.fillRect(-s, -s, 2 * s, 2 * s);
   c.restore();
+}
+
+// A KNITTED STITCH: two legs of yarn that meet in a V, dark between them, with a highlight on each and a few loose hairs.
+// Drawn in a frame one stitch wide and one row high, with the V pointing inwards.
+function legs(c) {
+  for (var s = -1; s <= 1; s += 2) {
+    c.moveTo(s * 0.015, 0.36);
+    c.bezierCurveTo(s * 0.22, 0.14, s * 0.47, -0.1, s * 0.49, -0.55);
+    c.bezierCurveTo(s * 0.5, -0.88, s * 0.4, -1.05, s * 0.29, -1.01);
+    c.bezierCurveTo(s * 0.18, -0.97, s * 0.16, -0.72, s * 0.12, -0.5);
+    c.bezierCurveTo(s * 0.07, -0.2, s * 0.03, 0.05, s * 0.015, 0.36);
+  }
+}
+function drawStitch(c, m) {
+  var g = m.g, k = CUR.k, a = -Math.PI / 2 + (m.q + 0.5) * g.da, r = g.ri + m.r * g.rh, y = g.yarn[m.c], s, i;
+  var l = y[2] + (hash(m.q, m.r, g.salt) - 0.5) * 7, x0 = cx(200 + r * Math.cos(a)), y0 = cy(200 + r * Math.sin(a));
+  c.save(); c.translate(x0, y0); c.rotate(a + Math.PI / 2); c.scale(g.da * (r + g.rh / 2) * k, g.rh * k);
+  c.fillStyle = hsl(y[0], y[1], l - (y[2] > 36 ? 24 : 10)); c.fillRect(-0.52, -1.04, 1.04, 1.1);
+  c.fillStyle = hsl(y[0], y[1], l); c.beginPath(); legs(c); c.fill();
+  c.fillStyle = hsl(y[0], y[1], l + (y[2] > 80 ? 5 : 8)); c.beginPath();
+  for (s = -1; s <= 1; s += 2) { c.moveTo(s * 0.15, 0.06); c.quadraticCurveTo(s * 0.42, -0.25, s * 0.37, -0.84); c.quadraticCurveTo(s * 0.27, -0.35, s * 0.15, 0.06); }
+  c.fill(); c.restore();
+  c.globalAlpha = 0.34; c.strokeStyle = hsl(y[0], y[1], l + 13); c.lineWidth = Math.max(0.5, 0.17 * k); c.lineCap = 'round'; c.beginPath();
+  for (i = 0; i < 2; i++) {
+    var ha = hash(m.q, m.r, i + 3) * TAU, hl = g.rh * (0.35 + 0.5 * hash(m.r, m.q, i)) * k, hx = x0 + Math.cos(a) * g.rh * 0.5 * k + (hash(i, m.q, m.r) - 0.5) * g.rh * k, hy = y0 + Math.sin(a) * g.rh * 0.5 * k;
+    c.moveTo(hx, hy); c.quadraticCurveTo(hx + Math.cos(ha) * hl * 0.6, hy + Math.sin(ha) * hl * 0.6 - hl * 0.15, hx + Math.cos(ha + 0.6) * hl, hy + Math.sin(ha + 0.6) * hl);
+  }
+  c.stroke(); c.globalAlpha = 1;
+}
+// The wooden needle along the column being knitted, with a loop of yarn on it for every row.
+function drawNeedle(R, P, c) {
+  var g = P.knit, k = CUR.k, q = Math.min(g.nc - 1, Math.floor(R.shown * g.nc + 1e-9)), lw = (g.nr > 9 ? 1.9 : g.nr > 6 ? 1.6 : 1.4) * k / 2;
+  var i0 = (R.ri - 2.9) * k, i1 = (R.ro + 2.9) * k, t = 3 * k, j, dk = isDark(applied.tone);
+  c.save(); c.translate(CUR.half * k, CUR.half * k); c.rotate(-Math.PI / 2 + (q + 1) * g.da);
+  c.globalAlpha = 1; c.lineJoin = 'round'; c.lineCap = 'round';
+  c.beginPath(); c.moveTo(i0, 0); c.lineTo(i0 + t, -lw); c.lineTo(i1 - t, -lw); c.lineTo(i1, 0); c.lineTo(i1 - t, lw); c.lineTo(i0 + t, lw); c.closePath();
+  c.shadowColor = 'rgba(30,20,10,0.45)'; c.shadowBlur = 1.6 * k; c.shadowOffsetX = 0.3 * k; c.shadowOffsetY = 0.9 * k;
+  c.fillStyle = dk ? 'hsl(33,38%,54%)' : 'hsl(34,46%,66%)'; c.fill();
+  c.shadowColor = NOSHADOW; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0;
+  c.strokeStyle = 'hsl(28,40%,38%)'; c.lineWidth = 0.28 * k; c.stroke();
+  for (j = 0; j < g.nr; j++) {
+    var y = g.yarn[yarnAt(g, q, j)], x = (g.ri + (j + 0.5) * g.rh) * k;
+    c.strokeStyle = hsl(y[0], y[1], y[2] - 12); c.lineWidth = g.rh * 0.62 * k; c.beginPath(); c.moveTo(x, -lw * 1.15); c.lineTo(x, lw * 1.15); c.stroke();
+    c.strokeStyle = hsl(y[0], y[1], y[2] + 3); c.lineWidth = g.rh * 0.42 * k; c.beginPath(); c.moveTo(x, -lw * 1.15); c.lineTo(x, lw * 1.1); c.stroke();
+  }
+  c.restore();
+}
+
+// THE BLOCK, inked: not quite evenly, so the grain of the board shows through a little. Then the cuts in it.
+function ringPath(c, ri, ro) {
+  var k = CUR.k, o = CUR.half * k;
+  c.beginPath(); c.moveTo(o + ro * k, o); c.arc(o, o, ro * k, 0, TAU, false); c.moveTo(o + ri * k, o); c.arc(o, o, ri * k, TAU, 0, true); c.closePath();
+}
+function drawBlock(c, m) {
+  var B = rng(m.salt * 7919 + 17), k = CUR.k, o = CUR.half * k, H = m.ro - m.ri, i, r, a;
+  c.fillStyle = m.col; ringPath(c, m.ri, m.ro); c.fill();
+  c.strokeStyle = m.lite; c.lineCap = 'round';
+  for (i = 0; i < H * 7; i++) {
+    r = (m.ri + B() * H) * k; a = B() * TAU;
+    c.globalAlpha = 0.08 + 0.22 * B(); c.lineWidth = (0.15 + 0.3 * B()) * k;
+    c.beginPath(); c.arc(o, o, r, a, a + 0.06 + 0.5 * B() * B(), false); c.stroke();
+  }
+  c.fillStyle = m.bare; c.globalAlpha = 0.5;
+  for (i = 0; i < H * 6; i++) { r = m.ri + B() * H; a = B() * TAU; var s = (0.12 + 0.24 * B()) * k; c.fillRect(cx(200 + r * Math.cos(a)), cy(200 + r * Math.sin(a)), s, s); }
+  c.globalAlpha = 1;
+}
+function drawGouge(c, m) {
+  var p = m.p, i;
+  c.fillStyle = m.col; c.beginPath(); c.moveTo(cx(p[0]), cy(p[1]));
+  for (i = 2; i < p.length; i += 2) c.lineTo(cx(p[i]), cy(p[i + 1]));
+  c.closePath(); c.fill();
+}
+// Shavings curl away from the last few cuts. On the two slow rings the gouge itself rests where it stopped.
+function drawShavings(R, P, c) {
+  var k = CUR.k, tip = R.tip, j;
+  if (!tip || tip.kind !== M_GOUGE || !P.cuts || P.cuts[tip.i] !== tip) return;
+  c.lineCap = 'round';
+  for (j = Math.min(5, tip.i); j >= 0; j--) {
+    var m = P.cuts[tip.i - j];
+    if (m.kind !== M_GOUGE) continue;
+    var h = hash(m.x, m.y, 3), d = 0.9 + j * 0.75, x = cx(m.x + Math.cos(m.dir) * d), y = cy(m.y + Math.sin(m.dir) * d - j * 0.35), s = (0.75 + 0.35 * h) * k, a0 = h * TAU + j * 0.5;
+    c.globalAlpha = (1 - j / 6) * 0.95;
+    c.strokeStyle = 'rgba(60,40,20,0.8)'; c.lineWidth = 0.85 * k; c.beginPath(); c.arc(x, y, s, a0, a0 + 4.4, false); c.stroke();
+    c.strokeStyle = 'hsl(36,52%,74%)'; c.lineWidth = 0.5 * k; c.beginPath(); c.arc(x, y, s, a0, a0 + 4.4, false); c.stroke();
+  }
+  c.globalAlpha = 1;
+  if (R.name === 'seconds') return;
+  var z = (R.name === 'hours' ? 1 : 0.8) * k;
+  c.save(); c.translate(cx(tip.x), cy(tip.y)); c.rotate(tip.dir + Math.PI + (Math.cos(tip.dir) > 0 ? 0.55 : -0.55));
+  c.shadowColor = 'rgba(0,0,0,0.4)'; c.shadowBlur = 1.5 * k; c.shadowOffsetY = 0.8 * k;
+  c.fillStyle = 'hsl(206,9%,76%)'; c.beginPath(); c.moveTo(0, 0); c.lineTo(1.5 * z, -0.95 * z); c.lineTo(7.5 * z, -0.6 * z); c.lineTo(7.5 * z, 0.6 * z); c.lineTo(1.5 * z, 0.95 * z); c.closePath(); c.fill();
+  c.fillStyle = 'hsl(24,48%,42%)'; c.beginPath(); c.moveTo(7.3 * z, -0.9 * z); c.quadraticCurveTo(10 * z, -2 * z, 14 * z, -1.5 * z); c.quadraticCurveTo(15.4 * z, 0, 14 * z, 1.5 * z); c.quadraticCurveTo(10 * z, 2 * z, 7.3 * z, 0.9 * z); c.closePath(); c.fill();
+  c.shadowColor = NOSHADOW; c.shadowBlur = 0; c.shadowOffsetY = 0;
+  c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 0.3 * z; c.beginPath(); c.moveTo(1.2 * z, -0.1 * z); c.lineTo(7.2 * z, -0.1 * z); c.stroke();
+  c.strokeStyle = 'rgba(255,225,190,0.4)'; c.lineWidth = 0.5 * z; c.beginPath(); c.moveTo(8.6 * z, -0.7 * z); c.lineTo(13.4 * z, -0.7 * z); c.stroke();
+  c.restore();
+}
+
+// THE SKY, one thin slice at a time, each reaching back a little under the one before so that no seam shows.
+function drawSky(c, m) {
+  var k = CUR.k, o = CUR.half * k, g = c.createRadialGradient(o, o, m.ri * k, o, o, m.ro * k), a0 = m.a0 - (m.first ? 0 : SEAMLESS);
+  g.addColorStop(0, m.s[0]); g.addColorStop(0.36, m.s[1]); g.addColorStop(1, m.s[2]);
+  c.fillStyle = g; c.beginPath(); c.arc(o, o, m.ro * k, a0, m.a1, false); c.arc(o, o, m.ri * k, m.a1, a0, true); c.closePath(); c.fill();
+}
+function drawDot(c, m) {
+  var k = CUR.k, x = cx(m.x), y = cy(m.y), s = m.s * k;
+  c.fillStyle = m.col; c.globalAlpha = m.a;
+  c.beginPath(); c.arc(x, y, Math.max(0.5, s), 0, TAU); c.fill();
+  if (m.glow) {
+    c.strokeStyle = m.col; c.lineCap = 'round'; c.lineWidth = Math.max(0.5, 0.26 * k); c.globalAlpha = 0.6;
+    c.beginPath(); c.moveTo(x - s * 2, y); c.lineTo(x + s * 2, y); c.moveTo(x, y - s * 2); c.lineTo(x, y + s * 2); c.stroke();
+  }
+  c.globalAlpha = 1;
+}
+function drawLink(c, m) {
+  var dx = m.b.x - m.a.x, dy = m.b.y - m.a.y, d = Math.sqrt(dx * dx + dy * dy) || 1, s0 = (m.a.s + 0.7) / d, s1 = 1 - (m.b.s + 0.7) / d, k = CUR.k;
+  if (s1 <= s0) return;
+  c.strokeStyle = m.col; c.globalAlpha = 0.5; c.lineCap = 'butt'; c.lineWidth = Math.max(0.6, 0.4 * k);
+  c.beginPath(); c.moveTo(cx(m.a.x + dx * s0), cy(m.a.y + dy * s0)); c.lineTo(cx(m.a.x + dx * s1), cy(m.a.y + dy * s1)); c.stroke();
+  c.globalAlpha = 1;
+}
+function drawGlint(c, m) {
+  var k = CUR.k, o = CUR.half * k;
+  c.strokeStyle = m.col; c.globalAlpha = m.al; c.lineCap = 'round'; c.lineWidth = m.lw * k;
+  c.beginPath(); c.arc(o, o, m.r * k, m.a0, m.a1, false); c.stroke(); c.globalAlpha = 1;
+}
+function drawLabel(c, m) {
+  var k = CUR.k;
+  c.globalAlpha = m.al; c.fillStyle = m.col;
+  if (m.line) {
+    c.strokeStyle = m.col; c.lineCap = 'butt'; c.lineWidth = Math.max(0.6, 0.4 * k);
+    c.beginPath(); c.moveTo(cx(200 + m.line[0] * Math.cos(m.a)), cy(200 + m.line[0] * Math.sin(m.a)));
+    c.lineTo(cx(200 + m.line[1] * Math.cos(m.a)), cy(200 + m.line[1] * Math.sin(m.a))); c.stroke();
+  }
+  arcText(c, m.txt, m.a + m.side * (m.txt.length * m.size * 0.29 + 1.6) / m.r, m.r, m.size, m.sp);
+  c.globalAlpha = 1;
+}
+function moonShape(c, x, y, s, age) {                             // the lit part of the moon; the other way round south of the equator
+  var t = Math.cos(age * TAU), f = (age < 0.5 ? 1 : -1) * (PLACE.lat < 0 ? -1 : 1), i, a;
+  c.beginPath();
+  for (i = 0; i <= 16; i++) { a = -Math.PI / 2 + Math.PI * i / 16; if (i) c.lineTo(x + f * s * Math.cos(a), y + s * Math.sin(a)); else c.moveTo(x + f * s * Math.cos(a), y + s * Math.sin(a)); }
+  for (i = 15; i >= 1; i--) { a = -Math.PI / 2 + Math.PI * i / 16; c.lineTo(x + f * t * s * Math.cos(a), y + s * Math.sin(a)); }
+  c.closePath();
+}
+function drawOrb(c, m) {
+  var k = CUR.k, x = cx(m.x), y = cy(m.y), s = m.s * k;
+  if (m.sun) {
+    c.fillStyle = m.glow; c.beginPath(); c.arc(x, y, s * 1.6, 0, TAU); c.fill();
+    c.fillStyle = m.col; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+    return;
+  }
+  c.fillStyle = m.dark; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+  c.globalAlpha = m.a; c.fillStyle = m.col; moonShape(c, x, y, s, m.age); c.fill(); c.globalAlpha = 1;
+}
+// Tonight's moon, on its way round the seconds ring.
+function drawMoonNow(R, P, c) {
+  var M = P.moon, a = -Math.PI / 2 + R.shown * TAU, r = (R.ri + R.ro) / 2, k = CUR.k, x = cx(200 + r * Math.cos(a)), y = cy(200 + r * Math.sin(a)), s = 8 * k, i;
+  var seas = [[-0.35, -0.3, 0.3], [0.15, -0.42, 0.2], [0.38, -0.08, 0.24], [-0.1, 0.12, 0.18], [-0.45, 0.2, 0.2], [0.12, 0.5, 0.13]];
+  c.globalAlpha = 1; c.fillStyle = M.dark; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill();
+  c.strokeStyle = M.rim; c.lineWidth = 0.35 * k; c.stroke();
+  c.save(); moonShape(c, x, y, s, M.age); c.fillStyle = M.col; c.fill(); c.clip();
+  c.fillStyle = M.dark; c.globalAlpha = 0.13;
+  for (i = 0; i < seas.length; i++) { c.beginPath(); c.arc(x + seas[i][0] * s, y + seas[i][1] * s, seas[i][2] * s, 0, TAU); c.fill(); }
+  c.restore(); c.globalAlpha = 1;
+}
+
+// MOSS
+function drawFilm(c, m) {                                         // a soft shade under a tuft, or a pinch of fine specks
+  var k = CUR.k, i, x = cx(m.x), y = cy(m.y);
+  c.globalAlpha = m.al; c.fillStyle = m.col; c.beginPath();
+  if (m.s) c.arc(x, y, m.s * k, 0, TAU);
+  else for (i = 0; i < 9; i++) {
+    var a = hash(m.id, i, 31) * TAU, d = 3 * Math.sqrt(hash(m.id, i, 32)) * k, s = (0.3 + 0.75 * hash(m.id, i, 33)) * k, px = x + d * Math.cos(a), py = y + d * Math.sin(a);
+    c.moveTo(px + s, py); c.arc(px, py, s, 0, TAU);
+  }
+  c.fill(); c.globalAlpha = 1;
+}
+// One more rim of lobes round a lichen. The last one also brings its edge, or its little cups.
+function drawLichen(c, m) {
+  var l = m.l, k = CUR.k, j = m.j, rs = l.s * (j - 0.3) / l.n, n = Math.max(4, Math.round(rs * 4.6)), sh = Math.min(2, Math.floor((j - 1) / l.n * 3)), p, i, h, th, rr, s, x, y;
+  for (p = 0; p < 2; p++) {
+    c.fillStyle = l.cols[p ? sh + 1 : sh]; c.beginPath();
+    for (i = 0; i < n; i++) {
+      h = hash(l.id, j, i);
+      if ((h < 0.5) === (p === 1)) continue;
+      th = (i + h) / n * TAU + j * 0.7;
+      rr = rs * (l.type === 1 ? 1 + 0.17 * Math.sin(l.lob * th + l.ph) : 1 + 0.08 * Math.sin(3 * th + l.ph)) + (hash(l.id, i, j + 50) - 0.5) * 0.6;
+      s = (l.type === 1 ? 0.8 : 0.7) * (0.7 + 0.5 * hash(i, j, l.id));
+      x = l.x + rr * Math.cos(th); y = l.y + rr * Math.sin(th);
+      c.moveTo(cx(x) + s * k, cy(y)); c.arc(cx(x), cy(y), s * k, 0, TAU);
+    }
+    c.fill();
+  }
+  if (j < l.n) return;
+  if (l.type !== 1) {                                             // a dark edge, where it meets its neighbours
+    c.fillStyle = l.edge; c.globalAlpha = l.type ? 0.35 : 0.6; c.beginPath();
+    for (i = 0, n = Math.round(l.s * 5); i < n; i++) {
+      th = i / n * TAU; rr = l.s * (1 + 0.08 * Math.sin(3 * th + l.ph)) + 0.35 + (hash(l.id, i, 7) - 0.5) * 0.5; s = 0.2 + 0.16 * hash(l.id, i, 8);
+      x = cx(l.x + rr * Math.cos(th)); y = cy(l.y + rr * Math.sin(th)); c.moveTo(x + s * k, y); c.arc(x, y, s * k, 0, TAU);
+    }
+    for (i = 0, n = l.type ? 0 : Math.round(l.s * l.s * 0.16); i < n; i++) {
+      th = hash(l.id, i, 11) * TAU; rr = l.s * 0.8 * Math.sqrt(hash(l.id, i, 12)); s = 0.22 + 0.22 * hash(l.id, i, 13);
+      x = cx(l.x + rr * Math.cos(th)); y = cy(l.y + rr * Math.sin(th)); c.moveTo(x + s * k, y); c.arc(x, y, s * k, 0, TAU);
+    }
+    c.fill(); c.globalAlpha = 1;
+  }
+  if (l.type) for (i = 0, n = Math.round(l.s * (l.type === 1 ? 1.2 : 0.9)); i < n; i++) {
+    th = hash(l.id, i, 21) * TAU; rr = l.s * 0.6 * Math.sqrt(hash(l.id, i, 22)); s = 0.45 + 0.45 * hash(l.id, i, 23);
+    x = cx(l.x + rr * Math.cos(th)); y = cy(l.y + rr * Math.sin(th));
+    c.fillStyle = l.cols[0]; c.beginPath(); c.arc(x + 0.12 * k, y + 0.16 * k, (s + 0.14) * k, 0, TAU); c.fill();
+    c.fillStyle = l.type === 1 ? l.cup : l.cols[3]; c.beginPath(); c.arc(x, y, s * k, 0, TAU); c.fill();
+    if (l.type === 2) { c.fillStyle = l.cols[0]; c.beginPath(); c.arc(x, y, s * 0.5 * k, 0, TAU); c.fill(); }
+  }
+}
+function star(c, m, size, width, from, every) {
+  for (var i = from; i < m.nb; i += every) {
+    var a = m.ph + i / m.nb * TAU + (hash(m.id, i, 1) - 0.5) * 0.35, len = size * (0.82 + 0.3 * hash(m.id, i, 2)), w = width * size;
+    var dx = Math.cos(a), dy = Math.sin(a), k = CUR.k, x = cx(m.x), y = cy(m.y);
+    c.moveTo(x - dy * w * k, y + dx * w * k);
+    c.quadraticCurveTo(x + (dx * len * 0.5 - dy * w * 0.9) * k, y + (dy * len * 0.5 + dx * w * 0.9) * k, x + dx * len * k, y + dy * len * k);
+    c.quadraticCurveTo(x + (dx * len * 0.5 + dy * w * 0.9) * k, y + (dy * len * 0.5 - dx * w * 0.9) * k, x + dy * w * k, y - dx * w * k);
+    c.closePath();
+  }
+}
+function drawTuft(c, m) {
+  c.fillStyle = m.cs[0]; c.beginPath(); star(c, m, m.s, 0.2, 0, 2); c.fill();
+  c.fillStyle = m.cs[1]; c.beginPath(); star(c, m, m.s * 0.94, 0.17, 1, 2); c.fill();
+  if (!m.last) return;
+  c.fillStyle = m.cs[2]; c.beginPath(); star(c, m, m.s * 0.6, 0.15, 0, 1); c.fill();
+  c.fillStyle = m.tip; c.beginPath(); c.arc(cx(m.x), cy(m.y), m.s * 0.13 * CUR.k, 0, TAU); c.fill();
+  c.globalAlpha = 0.8; c.beginPath(); star(c, m, m.s * 0.36, 0.08, 0, 2); c.fill(); c.globalAlpha = 1;
+}
+function drawSpore(c, m) {
+  var k = CUR.k, x = cx(m.x), y = cy(m.y);
+  c.globalAlpha = m.al; c.fillStyle = m.col; c.beginPath(); c.arc(x, y, Math.max(0.5, m.s * k), 0, TAU); c.fill();
+  if (m.s > 0.7) { c.fillStyle = m.hi; c.beginPath(); c.arc(x - m.s * 0.3 * k, y - m.s * 0.35 * k, m.s * 0.36 * k, 0, TAU); c.fill(); }
+  c.globalAlpha = 1;
+}
+function drawFrost(c, m) {
+  var k = CUR.k, x = cx(m.x), y = cy(m.y), i;
+  c.strokeStyle = m.col; c.lineCap = 'round'; c.lineWidth = Math.max(0.6, 0.22 * k); c.beginPath();
+  for (i = 0; i < 3; i++) { var a = m.ph + i * Math.PI / 3, dx = Math.cos(a) * m.s * k, dy = Math.sin(a) * m.s * k; c.moveTo(x - dx, y - dy); c.lineTo(x + dx, y + dy); }
+  c.stroke();
 }
 
 function scaleRing(R) {
@@ -1735,11 +2947,11 @@ function paintTo(R, P, budget) {
   var ring = R.ring, c = R.cv.ctx;
   if (!c || !ring) return true;
   CUR = R.cv;
-  var t0 = ms(), F = ring.fields, glaze = STYLES[ring.look.style].comp;
+  var t0 = ms(), F = ring.fields;
   for (var fi = ring.lo; fi < F.length; fi++) {
     var f = F[fi];
     if (f.w0 > P) break;
-    var t = clamp01((P - f.w0) / (f.w1 - f.w0)), M = f.nm, mode = 0;
+    var t = clamp01((P - f.w0) / (f.w1 - f.w0)), M = f.nm, mode = 0, glaze = STYLES[(f.look || ring.look).style].comp;
     for (var j = 0; j < f.marks.length; j++) {
       var m = f.marks[j], want;
       if (m.ta !== undefined) {                                  // one after another, each in its own share of the time
@@ -1753,11 +2965,12 @@ function paintTo(R, P, budget) {
         if (mode !== need) {
           if (mode) c.restore();
           c.save();
+          if (f.pan) clipPanel(c, R, f.pan);
           if (need === 1) { clipField(c, f); if (glaze) c.globalCompositeOperation = 'multiply'; } else clipRing(c, R);
           mode = need;
         }
         drawMark(c, f, m, m.k / m.n, (m.k + 1) / m.n);
-        m.k++;
+        m.k++; R.tip = m;
         if (ms() - t0 > budget) { c.restore(); return false; }
       }
     }
@@ -1780,9 +2993,8 @@ function shine(c, m, va, vb, off) {
   for (var q = 0; q <= 3; q++) { pt(m, va + (vb - va) * q / 3, off, null); if (q) c.lineTo(PX, PY); else c.moveTo(PX, PY); }
   c.stroke();
 }
-function drawWet(R, c, A) {
-  if (R.ring.look.style === 'ren') { drawWetInk(R, c, A); return; }
-  var F = R.ring.fields, per = R.secs, dryP = R.dry / per, k = CUR.k;
+function drawWet(R, P, c, A) {
+  var F = P.fields, per = R.secs, dryP = R.dry / per, k = CUR.k;
   c.lineCap = 'round';
   for (var fi = 0; fi < F.length; fi++) {
     var f = F[fi];
@@ -1794,7 +3006,7 @@ function drawWet(R, c, A) {
       if (!m.k || (m.kind !== M_BRUSH && m.kind !== M_WASH)) continue;
       var t = (R.p - dryP - f.w0) / (f.w1 - f.w0), u = clamp01((t * (M + 1) - j) / 2), vlo = u * u * (3 - 2 * u), vhi = m.k / m.n;
       if (vhi <= vlo + 1e-4) continue;
-      if (!open) { c.save(); clipField(c, f); open = true; }
+      if (!open) { c.save(); if (f.pan) clipPanel(c, R, f.pan); clipField(c, f); open = true; }
       var side = (m.nx * -0.6 + m.ny * -0.8) > 0 ? 1 : -1;      // the light comes from the top left
       for (var q = 0; q < 3; q++) {
         var va = vlo + (vhi - vlo) * q / 3, vb = vlo + (vhi - vlo) * (q + 1) / 3, age = (R.p - dueP(f, j, M, (va + vb) / 2)) * per;
@@ -1808,8 +3020,8 @@ function drawWet(R, c, A) {
   }
 }
 // Fresh ink lies thicker and darker until it soaks in, and a bead of it sits at the tip of the quill.
-function drawWetInk(R, c, A) {
-  var F = R.ring.fields, per = R.secs, dryP = R.dry / per, k = CUR.k, tip = null, fi, j, q, i;
+function drawWetInk(R, P, c, A) {
+  var F = P.fields, per = R.secs, dryP = R.dry / per, k = CUR.k, tip = null, fi, j, q, i;
   c.lineCap = 'round';
   for (fi = 0; fi < F.length; fi++) {
     var f = F[fi];
@@ -1843,36 +3055,49 @@ function drawWetInk(R, c, A) {
   }
   c.globalAlpha = 1;
 }
+// What a style shows on the wet layer: 1 a gloss that dries, redrawn every so often; 2 something that only moves now and then.
+var WET = { oil: 1, water: 1, ink: 1, ren: 1, ledger: 2, knit: 2, wood: 2, almanac: 1 };
 function updateWet(cv) {
-  var c = cv.wctx, t = ms(), i, R;
+  var c = cv.wctx, t = ms(), sig = applied.tone + applied.pal, dries = false, every = cv.wetEvery, i, R, P, s;
   if (!c || cv.wet.width < 2) return;
-  if (applied.style === 'ledger') {                               // the ledger's cursor, drawn again only when it moves
-    var sig = applied.tone + applied.pal;
-    for (i = 0; i < RINGS.length; i++) { R = RINGS[i]; if (R.cv === cv && R.ring && R.ring.sheet) sig += ',' + Math.floor(R.shown * R.ring.sheet.n + 1e-9); }
-    if (sig === cv.sig && cv.wetAt) return;
-    cv.sig = sig; cv.wetAt = t;
-    c.clearRect(0, 0, cv.wet.width, cv.wet.height);
-    CUR = cv;
-    for (i = 0; i < RINGS.length; i++) { R = RINGS[i]; if (R.cv === cv && R.ring && R.ring.sheet) drawCursor(R, c); }
-    return;
+  for (i = 0; i < RINGS.length; i++) {
+    R = RINGS[i];
+    if (R.cv !== cv || !R.ring) continue;
+    P = partOf(R); s = P.look.style; sig += ',' + s;
+    if (P.sheet) sig += Math.floor(R.shown * P.sheet.n + 1e-9);
+    else if (P.knit) sig += Math.floor(R.shown * P.knit.nc + 1e-9);
+    else if (P.cuts) sig += R.tip && R.tip.i;
+    else if (P.moon) { dries = true; every = 0; }                  // the moon never stops
+    else if (WET[s] === 1 && s !== 'almanac') dries = true;
   }
-  if (t - cv.wetAt < cv.wetEvery) return;
-  cv.wetAt = t;
+  if (cv.wetAt && !cv.fx && sig === cv.sig && !(dries && t - cv.wetAt >= every)) return;
+  cv.sig = sig; cv.wetAt = t;
   c.clearRect(0, 0, cv.wet.width, cv.wet.height);
   CUR = cv;
-  for (var i = 0; i < RINGS.length; i++) {
-    var R = RINGS[i];
+  for (i = 0; i < RINGS.length; i++) {
+    R = RINGS[i];
     if (R.cv !== cv || !R.ring) continue;
-    var A = STYLES[R.ring.look.style].sheen;
-    if (A) drawWet(R, c, A);
+    P = partOf(R); s = P.look.style;
+    if (P.sheet) drawCursor(R, P, c);
+    else if (P.knit) drawNeedle(R, P, c);
+    else if (P.cuts) drawShavings(R, P, c);
+    else if (P.moon) drawMoonNow(R, P, c);
+    else if (WET[s] === 1 && s !== 'almanac') { if (s === 'ren') drawWetInk(R, P, c, STYLES[s].sheen); else drawWet(R, P, c, STYLES[s].sheen); }
   }
+  if (cv.fx) drawFx(cv, c);
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE WASH. When a ring is full, its paint is lifted onto the wash layer, and water sweeps round it
-   clockwise from twelve, taking the paint with it and leaving a faint stain that fades. The new ring
-   starts on clean paper underneath. Nothing waits, so the seconds never stop.
+   THE WASH. When a ring is full, it is lifted onto the wash layer, and taken away from there while the new ring
+   starts on clean paper underneath. Nothing waits, so the seconds never stop. How it goes depends on the style:
+     wash   water sweeps round it clockwise from twelve, taking the paint with it and leaving a faint stain that fades
+     wipe   the ledger is wiped clean            pull   the knitting is pulled out, back the way it came
+     roll   a roller inks the block over         fade   the almanac's sky fades into the next one
+     blow   the moss dries out, crumbles and blows away
    --------------------------------------------------------------------------------------------- */
+var WIPES = { ledger: 'wipe', knit: 'pull', wood: 'roll', almanac: 'fade', moss: 'blow' };
+// For those that sweep clockwise: how wide the edge is (an angle), and how much of the paint it leaves behind.
+var EDGES = { wash: [0.75, 0.1], wipe: [0.05, 0], roll: [0.03, 0], fade: [1.7, 0.02], blow: [1.2, 0] };
 function annuli(c, cv, list) {
   var m = cv.half * cv.k;
   c.beginPath();
@@ -1883,9 +3108,14 @@ function annuli(c, cv, list) {
   }
 }
 function washLayer(cv, all) {
-  var list = [], i;
+  var list = [], gone = [], kind = null, i;
   for (i = 0; i < all.length; i++) if (all[i].cv === cv) list.push(all[i]);
   if (!list.length || !cv.ctx) return;
+  for (i = 0; i < list.length; i++) {
+    var R = list[i], g = R.ring, way = WIPES[g.look.style] || 'wash';
+    kind = kind === null || kind === way ? way : 'wash';
+    gone.push({ ri: R.ri, ro: R.ro, knit: g.knit, left: g.knit ? g.knit.nr * g.knit.nc : 0, look: g.look });
+  }
   var w = cv.wash, wc;
   if (w.width !== cv.el.width || w.height !== cv.el.height) { w.width = cv.el.width; w.height = cv.el.height; }
   wc = w.getContext('2d');
@@ -1893,36 +3123,131 @@ function washLayer(cv, all) {
   if (wc) {
     wc.clearRect(0, 0, w.width, w.height);
     wc.save(); annuli(wc, cv, list); wc.clip(); wc.drawImage(cv.el, 0, 0);
-    if (cv.wet.width === cv.el.width) wc.drawImage(cv.wet, 0, 0);
+    if (cv.wet.width === cv.el.width && (kind === 'wash' || kind === 'wipe')) wc.drawImage(cv.wet, 0, 0);
     wc.restore();
   }
-  var c = cv.ctx;
+  var c = cv.ctx, t = ms();
   c.save(); annuli(c, cv, list); c.clip(); c.clearRect(0, 0, cv.el.width, cv.el.height); c.restore();
   if (cv.wctx) cv.wctx.clearRect(0, 0, cv.wet.width, cv.wet.height);
   cv.wetAt = 0;
-  cv.sweep = { t0: ms(), last: 0, gen: ++cv.gen };
+  cv.sweep = { t0: t, last: 0, gen: ++cv.gen, kind: kind, rings: gone };
+  cv.fx = kind === 'pull' || kind === 'roll' || kind === 'blow' ? { kind: kind, rings: gone, t0: t, at: t, until: t + cv.sweepMs + (kind === 'blow' ? 900 : 0), bits: [] } : null;
+  cv.wet.style.zIndex = kind === 'blow' ? '1' : '';               // what blows away flies over everything
 }
+function wedge(c, m, from, to) { c.beginPath(); c.moveTo(m, m); c.arc(m, m, m * 1.5, from - Math.PI / 2, to - Math.PI / 2, false); c.closePath(); }
 function sweepStep(cv) {
   var sw = cv.sweep;
   if (!sw) return;
   var w = cv.wash, wc = w.width > 1 ? w.getContext('2d') : null, q = (ms() - sw.t0) / cv.sweepMs;
-  var hard = applied.style === 'ledger', SOFT = hard ? 0.05 : 0.75, STAIN = hard ? 0 : 0.1, front = Math.min(1, q) * (2 * Math.PI + SOFT);   // the ledger is wiped clean
-  if (wc && front > sw.last) {
-    var a = 1 - Math.pow(STAIN, Math.min(1, (front - sw.last) / SOFT)), m = cv.half * cv.k;
-    var from = Math.max(0, sw.last - SOFT), to = Math.min(2 * Math.PI, front);
-    if (to > from) {
-      wc.save(); wc.globalCompositeOperation = 'destination-out'; wc.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')';
-      wc.beginPath(); wc.moveTo(m, m); wc.arc(m, m, m * 1.5, from - Math.PI / 2, to - Math.PI / 2, false); wc.closePath(); wc.fill();
+  if (wc && sw.kind === 'pull') pullOut(cv, sw, wc, Math.min(1, q));
+  else if (wc) {
+    var e = EDGES[sw.kind], SOFT = e[0], front = Math.min(1, q) * (2 * Math.PI + SOFT);
+    if (front > sw.last) {
+      var d = front - sw.last, a = 1 - Math.pow(e[1], Math.min(1, d / SOFT)), m = cv.half * cv.k;
+      var from = Math.max(0, sw.last - SOFT), to = Math.min(2 * Math.PI, front);
+      wc.save();
+      if (sw.kind === 'blow') { crumble(cv, sw, wc, d, front, SOFT); from = 0; to = Math.max(0, front - SOFT); a = 1; }
+      wc.globalCompositeOperation = 'destination-out'; wc.fillStyle = 'rgba(0,0,0,' + a.toFixed(3) + ')';
+      if (to > from) { wedge(wc, m, from, to); wc.fill(); }
       wc.restore();
+      sw.last = front;
     }
-    sw.last = front;
   }
   if (q >= 1) {                                                   // the stain fades, and the memory is given back
     cv.sweep = null;
     var tr = 'opacity 2.4s ease-out', g = sw.gen;
+    if (wc && sw.kind !== 'wash') wc.clearRect(0, 0, w.width, w.height);
     w.style.webkitTransition = tr; w.style.transition = tr; w.style.opacity = '0';
     if (cv === SLOW) setTimeout(function () { if (g === cv.gen && !cv.sweep) { w.width = 1; w.height = 1; } }, 3600);
   }
+}
+// The last stitch knitted is the first to go.
+function pullOut(cv, sw, wc, q) {
+  var k = cv.k, o = cv.half * k, i;
+  wc.save(); wc.globalCompositeOperation = 'destination-out'; wc.fillStyle = '#000'; wc.beginPath();
+  for (i = 0; i < sw.rings.length; i++) {
+    var g = sw.rings[i], K1 = g.knit, want = Math.ceil(K1.nr * K1.nc * (1 - q));
+    while (g.left > want) {
+      g.left--;
+      var col = Math.floor(g.left / K1.nr), row = g.left % K1.nr, a0 = -Math.PI / 2 + col * K1.da - 0.004, a1 = a0 + K1.da + 0.012;
+      var r0 = K1.ri + row * K1.rh - (row ? K1.rh * 0.3 : 1.5), r1 = K1.ri + (row + 1) * K1.rh + (row === K1.nr - 1 ? 1.5 : K1.rh * 0.1);
+      wc.moveTo(o + r0 * k * Math.cos(a0), o + r0 * k * Math.sin(a0));
+      wc.arc(o, o, r1 * k, a0, a1, false); wc.arc(o, o, r0 * k, a1, a0, true); wc.closePath();
+    }
+  }
+  wc.fill(); wc.restore();
+}
+// Just ahead of the wind the moss turns brown and dry; behind its edge it falls apart into crumbs.
+function crumble(cv, sw, wc, d, front, SOFT) {
+  var k = cv.k, m = cv.half * k, i, j, dry = 1.3;
+  wc.save(); wc.globalCompositeOperation = 'source-atop';
+  wc.fillStyle = hsl(33, 26, isDark(applied.tone) ? 34 : 46); wc.globalAlpha = 1 - Math.pow(0.28, Math.min(1, d / dry));
+  wedge(wc, m, Math.min(TAU, sw.last), Math.min(TAU, front + dry)); wc.fill(); wc.restore();
+  wc.globalCompositeOperation = 'destination-out'; wc.fillStyle = '#000'; wc.beginPath();
+  for (i = 0; i < sw.rings.length; i++) {
+    var g = sw.rings[i], n = Math.min(900, d * (g.ro - g.ri + 3) * (g.ro + g.ri) * 0.17);
+    for (j = 0; j < n; j++) {
+      var a = front - Math.pow(Math.random(), 0.7) * SOFT - Math.PI / 2, r = g.ri - 1.5 + Math.random() * (g.ro - g.ri + 3), s = (0.4 + Math.random() * 1.05) * k, x = m + r * k * Math.cos(a), y = m + r * k * Math.sin(a);
+      if (a > TAU - Math.PI / 2 || a < -Math.PI / 2) continue;
+      wc.moveTo(x + s, y); wc.arc(x, y, s, 0, TAU);
+    }
+  }
+  wc.fill();
+}
+// What moves over the clean paper while a ring goes: the loose yarn, the roller, or crumbs in the wind.
+function drawFx(cv, c) {
+  var fx = cv.fx, t = ms(), q = clamp01((t - fx.t0) / cv.sweepMs), k = cv.k, o = cv.half * k, i, j, g, a;
+  if (t >= fx.until) { cv.fx = null; cv.wetAt = 0; cv.wet.style.zIndex = ''; c.clearRect(0, 0, cv.wet.width, cv.wet.height); cv.sig = ''; return; }
+  if (fx.kind === 'pull') {
+    for (i = 0; i < fx.rings.length; i++) {                       // still curly from the stitches it was in
+      g = fx.rings[i];
+      if (g.left <= 0 || g.left >= g.knit.nr * g.knit.nc) continue;
+      var row = g.left % g.knit.nr, y = g.knit.yarn[yarnAt(g.knit, Math.floor(g.left / g.knit.nr), row)], mid = (g.ri + g.ro) / 2, at0 = g.knit.ri + (row + 0.5) * g.knit.rh, len = 74;
+      a = -Math.PI / 2 + g.left / (g.knit.nr * g.knit.nc) * TAU;
+      c.lineJoin = 'round'; c.lineCap = 'round';
+      for (var pass2 = 0; pass2 < 2; pass2++) {
+        c.strokeStyle = pass2 ? hsl(y[0], y[1], y[2] + 3) : hsl(y[0], y[1], y[2] - 20); c.lineWidth = (pass2 ? 1 : 1.5) * k;
+        for (j = 0; j < 6; j++) {
+          c.globalAlpha = 1 - j / 6; c.beginPath();
+          for (var s = 0; s <= 14; s++) {
+            var u = (j + s / 14) / 6, r = at0 + (mid - at0) * Math.min(1, u * 3) + Math.sin(u * 46 + t * 0.012) * 2.1 * (1 - u * 0.5) + Math.sin(u * 9 + t * 0.006) * 4 * u, an = a + u * len / mid;
+            if (s) c.lineTo(o + r * k * Math.cos(an), o + r * k * Math.sin(an)); else c.moveTo(o + r * k * Math.cos(an), o + r * k * Math.sin(an));
+          }
+          c.stroke();
+        }
+      }
+    }
+  } else if (fx.kind === 'roll') {
+    for (i = 0; i < fx.rings.length; i++) {
+      g = fx.rings[i];
+      var h = 3.6 * k, r0 = (g.ri - 0.6) * k, r1 = (g.ro + 0.6) * k, ink = woodColours(g.look).ink, gr;
+      c.save(); c.translate(o, o); c.rotate(-Math.PI / 2 + q * TAU - 3.6 / ((g.ri + g.ro) / 2));
+      c.globalAlpha = 1; c.strokeStyle = 'hsl(206,8%,62%)'; c.lineWidth = 0.9 * k; c.lineJoin = 'round';
+      c.beginPath(); c.moveTo(r0 - 1.2 * k, 0); c.lineTo(r1 + 1.2 * k, 0); c.stroke();
+      gr = c.createLinearGradient(0, -h, 0, h);
+      gr.addColorStop(0, css3(mix3(ink, [0, 0, 0], 0.3))); gr.addColorStop(0.4, css3(mix3(ink, [255, 255, 255], 0.34))); gr.addColorStop(0.55, css3(mix3(ink, [255, 255, 255], 0.16))); gr.addColorStop(1, css3(mix3(ink, [0, 0, 0], 0.5)));
+      c.shadowColor = 'rgba(0,0,0,0.4)'; c.shadowBlur = 2 * k; c.fillStyle = gr; c.fillRect(r0, -h, r1 - r0, 2 * h);
+      c.restore();
+    }
+  } else {
+    var dt = Math.min(0.1, (t - fx.at) / 1000), pal = PALETTES[applied.pal].p;
+    fx.at = t;
+    for (i = 0; i < fx.rings.length && q < 1 && fx.bits.length < 160; i++) for (j = 0, g = fx.rings[i]; j < 4; j++) {
+      a = q * (TAU + EDGES.blow[0]) - Math.random() * EDGES.blow[0] - Math.PI / 2;
+      if (a > TAU - Math.PI / 2 || a < -Math.PI / 2) continue;
+      var rr = g.ri + Math.random() * (g.ro - g.ri), pc = pal[[0, 1, 3, 4][Math.floor(Math.random() * 4)]];
+      fx.bits.push({ x: 200 + rr * Math.cos(a), y: 200 + rr * Math.sin(a), vx: 22 + Math.random() * 46, vy: -12 - Math.random() * 26, s: 0.4 + Math.random() * 0.9, life: 0.5 + Math.random() * 0.7, age: 0, r: Math.random() * TAU, col: hsl((pc[0] + 30) / 2, pc[1] * 0.6, pc[2]) });
+    }
+    for (i = fx.bits.length - 1; i >= 0; i--) {
+      var b = fx.bits[i];
+      b.age += dt;
+      if (b.age >= b.life) { fx.bits.splice(i, 1); continue; }
+      b.x += b.vx * dt; b.y += (b.vy + 16 * Math.sin(b.r + b.age * 7)) * dt; b.r += dt * 5;
+      c.save(); c.globalAlpha = Math.min(1, 2.2 * (1 - b.age / b.life)); c.fillStyle = b.col;
+      c.translate(cx(b.x), cy(b.y)); c.rotate(b.r); c.fillRect(-b.s * k, -b.s * 0.5 * k, 2 * b.s * k, b.s * k); c.restore();
+    }
+  }
+  c.globalAlpha = 1;
 }
 
 /* ---------------------------------------------------------------------------------------------
@@ -1983,11 +3308,11 @@ function grainURL(kind) {
    --------------------------------------------------------------------------------------------- */
 var face = $('face'), stage = $('stage'), grainEl = $('grain'), lookEl = $('look'), disc = $('disc');
 var timeEl = $('time'), dateEl = $('date'), timeSpan = timeEl.firstChild, dateSpan = dateEl.firstChild;
-var S = 0, lastTime = '', lastDate = '', night = null, applied = { style: null, pal: null, tone: null }, swiftT = 0;
+var S = 0, lastTime = '', lastDate = '', night = null, applied = { style: null, hand: null, pal: null, tone: null }, swiftT = 0;
 
 function drawLines(R) {
-  if (R.ring.look.style === 'ren') { R.lines.innerHTML = ''; return; }   // the notebook has no printed lines
-  if (R.ring.sheet) { R.lines.innerHTML = sheetSVG(R); return; }        // the ledger has its ruled sheet
+  var s = R.ring.look.style, own = { ren: 1, wood: 1, ledger: sheetSVG, knit: chartSVG, almanac: scaleSVG, moss: scaleSVG, relay: panelsSVG }[s];
+  if (own) { R.lines.innerHTML = own === 1 ? '' : own(R, s === 'almanac'); return; }   // the notebook and the block have no printed lines
   var h = [], i, q, F = R.ring.fields;
   function xy(a, rr) { return (200 + rr * Math.cos(a)).toFixed(1) + ',' + (200 + rr * Math.sin(a)).toFixed(1); }
   for (i = 0; i < F.length; i++) {
@@ -1999,7 +3324,7 @@ function drawLines(R) {
     var g = F[i];
     h.push('<text class="nm" font-size="' + g.fs.toFixed(1) + '" x="' + (200 + g.rm * Math.cos(g.am)).toFixed(1) + '" y="' + (200 + g.rm * Math.sin(g.am)).toFixed(1) + '" dy=".35em">' + g.c + '</text>');
   }
-  R.lines.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' + h.join('') + '</svg>';
+  R.lines.innerHTML = svgOf(h);
 }
 
 function sizeWet(cv) {
@@ -2017,7 +3342,7 @@ function sizeLayer(cv, dpr) {
     els[i].style.width = css + 'px'; els[i].style.height = css + 'px';
   }
   cv.el.width = px; cv.el.height = px;
-  cv.wash.width = 1; cv.wash.height = 1; cv.wash.style.opacity = '0'; cv.sweep = null;
+  cv.wash.width = 1; cv.wash.height = 1; cv.wash.style.opacity = '0'; cv.sweep = null; cv.fx = null; cv.wet.style.zIndex = '';
   try { cv.ctx = cv.el.getContext ? cv.el.getContext('2d') : null; } catch (e) { cv.ctx = null; }
   if (cv.ctx) cv.ctx.lineJoin = 'round';
   cv.k = px / (cv.half * 2);
@@ -2036,7 +3361,7 @@ function layout() {
   var D = Math.round(s * 0.41);                                   // the menu fills the space inside the seconds ring
   disc.style.width = D + 'px'; disc.style.height = D + 'px';
   disc.style.left = Math.round((s - D) / 2) + 'px'; disc.style.top = Math.round((s - D) / 2) + 'px';
-  disc.style.fontSize = (Math.round(s * 0.018 * 10) / 10) + 'px';
+  disc.style.fontSize = (Math.round(s * 0.0192 * 10) / 10) + 'px';
   for (var i = 0; i < RINGS.length; i++) {
     var R = RINGS[i];
     if (R.ring) { scaleRing(R); resetMarks(R); }
@@ -2046,7 +3371,7 @@ function layout() {
 function resetMarks(R) {
   var F = R.ring.fields;
   for (var i = 0; i < F.length; i++) for (var j = 0; j < F[i].marks.length; j++) F[i].marks[j].k = 0;
-  R.ring.lo = 0; R.shown = 0;
+  R.ring.lo = 0; R.shown = 0; R.tip = null;
 }
 
 function fit(el, span, base, maxW) {
@@ -2076,10 +3401,11 @@ function setText(now) {
 // The paper comes from the palette and the setting; how strongly the lines show comes from the style.
 function applyTheme() {
   if (!applied.style) return;
-  var sty = STYLES[applied.style], pp = paperFor(applied.pal, applied.tone), n = isDark(applied.tone) ? 1 : 0, ln = sty.line;
+  var sty = STYLES[applied.style], pp = paperFor(applied.pal, applied.tone), n = isDark(applied.tone) ? 1 : 0, hs = STYLES[applied.hand], ln = hs.line;
   lookEl.textContent = 'body{background-color:' + pp.bg + ';color:' + pp.ink + '}#date{color:' + pp.sub + '}' +
-    '.ol{stroke:' + mixHex(pp.bg, pp.lc, ln[n]) + ';stroke-width:' + sty.ow[n] + '}' +
-    '.nm{fill:' + mixHex(pp.bg, pp.lc, ln[2 + n]) + ';fill-opacity:' + sty.no[n] + '}#paint{opacity:' + (n ? sty.po : 1) + '}' +
+    '.ol{stroke:' + mixHex(pp.bg, pp.lc, ln[n]) + ';stroke-width:' + hs.ow[n] + '}' +
+    '.fr{stroke:' + mixHex(pp.bg, pp.lc, sty.line[n]) + '}' +
+    '.nm{fill:' + mixHex(pp.bg, pp.lc, ln[2 + n]) + ';fill-opacity:' + hs.no[n] + '}#paint{opacity:' + (n ? sty.po : 1) + '}' +
     '.rr{stroke:' + mixHex(pp.bg, n ? '#F0877A' : '#C2453A', 0.92) + '}' +
     '.tn.sel{box-shadow:0 0 0 .14em ' + pp.bg + ',0 0 0 .25em ' + pp.ink + '}';
   var meta = doc.querySelector('meta[name=theme-color]');
@@ -2089,9 +3415,12 @@ function applyTheme() {
 // 0: nothing changed. 1: it changed. 2: it changed, and what is painted has to be painted again in other colours.
 function checkLook(now, swift) {
   var L = lookFor(now);
-  if (L.style === applied.style && L.pal === applied.pal && L.tone === applied.tone) return 0;
+  if (L.style === applied.style && L.pal === applied.pal && L.tone === applied.tone) {
+    if (L.hand !== applied.hand) { applied.hand = L.hand; applyTheme(); }   // the relay has been handed on
+    return 0;
+  }
   var styleChanged = L.style !== applied.style, darkChanged = isDark(L.tone) !== isDark(applied.tone), palChanged = L.pal !== applied.pal;
-  applied.style = L.style; applied.pal = L.pal; applied.tone = L.tone;
+  applied.style = L.style; applied.hand = L.hand; applied.pal = L.pal; applied.tone = L.tone;
   night = isDark(L.tone);
   setClass(doc.body, 'night', night); setClass(doc.body, 'black', L.tone === 'black');
   if (swift) {
@@ -2106,7 +3435,7 @@ function checkLook(now, swift) {
   }
   if (palChanged) paintTones();
   if (menuOn) markMenu();
-  return darkChanged && !styleChanged && (L.style === 'ren' || L.style === 'ledger') ? 2 : 1;   // the pen draws in chalk on dark paper; the ledger shifts its scale
+  return darkChanged && !styleChanged && REDO[L.style] ? 2 : 1;
 }
 function setClass(el, c, on) {
   var has = (' ' + el.className + ' ').indexOf(' ' + c + ' ') >= 0;
@@ -2125,26 +3454,31 @@ function drift(now) {
   stage.style.webkitTransform = tr; stage.style.transform = tr;
 }
 
+// What a ring needs to know to be made: the look, the date, when its time began, and its key.
+function lookOf(R, now) {
+  var y = now.getFullYear(), mo = now.getMonth(), d = now.getDate(), h = now.getHours(), half = R.period === 'half';
+  return { style: applied.style === 'relay' && !half ? handFor(now) : applied.style, pal: applied.pal, tone: applied.tone, day: dayNumber(now), key: R.key,
+           start: (half ? new Date(y, mo, d, h >= 12 ? 12 : 0) : new Date(y, mo, d, h, R.period === 'hour' ? 0 : now.getMinutes())).getTime() };
+}
 function build(R, now) {
-  var hb = now.getHours() >= 12 ? 12 : 0, look = { style: applied.style, pal: applied.pal, tone: applied.tone, day: dayNumber(now) };
-  var wNow = weightsFor(now.getHours(), look.pal), hNow = now.getHours();
+  var hb = now.getHours() >= 12 ? 12 : 0, look = lookOf(R, now), wNow = weightsFor(now.getHours(), look.pal), hNow = now.getHours();
   // the hours ring takes the light of each hour; the other rings take the light of now
   var wf = R.period === 'half' ? function (k) { return weightsFor(hb + k, look.pal); } : function () { return wNow; };
   var hf = R.period === 'half' ? function (k) { return hb + k; } : function () { return hNow; };
   R.ring = makeRing(R, seedOf(R.key, R.salt), wf, look, hf);
   R.ring.key = R.key;
-  R.shown = 0;
+  R.shown = 0; R.tip = null;
   scaleRing(R);
   drawLines(R);
 }
 
 /* ---------------------------------------------------------------------------------------------
-   THE MENU. Tap the digits and the styles, palettes and papers take their place: the styles in words, a row
-   of small rings in each palette's paints, and a row of dots for the paper, from light to black, in the
-   palette's own papers (the first one, half light and half dark, follows the day). Choosing one repaints the
-   clock around the menu at once. A tap anywhere else, or twelve seconds without one, and the digits come back.
+   THE MENU. Tap the digits and the menu takes their place, on two pages. Styles: their names. Colours: a small ring
+   in each palette's paints, and a row of dots for the paper, from light to black, in the palette's own papers (the
+   first one, half light and half dark, follows the day). Choosing one repaints the clock around the menu at once.
+   A tap anywhere else, or twelve seconds without one, and the digits come back.
    --------------------------------------------------------------------------------------------- */
-var menuOn = false, menuT = 0, mStyle = $('mStyle'), mPal = $('mPal'), mTone = $('mTone');
+var menuOn = false, menuT = 0, page = 1, menuEl = $('menu'), mTabs = $('mTabs'), mStyle = $('mStyle'), mPal = $('mPal'), mTone = $('mTone');
 function paintTones() {
   var ts = mTone.childNodes, i, c;
   for (i = 0; i < ts.length; i++) {
@@ -2160,13 +3494,14 @@ function paintTones() {
   }
 }
 function buildMenu() {
-  var W = CFG.lang.look, rows = [['oil', 'water', 'crayon'], ['paper', 'mosaic', 'ink'], ['ren', 'ledger', 'daily']], h = '', i, j;
+  var W = CFG.lang.look, rows = [['oil', 'water', 'crayon'], ['paper', 'mosaic', 'ink'], ['ren', 'ledger', 'knit'], ['wood', 'almanac', 'moss'], ['relay', 'daily']], h = '', i, j, ro;
   for (i = 0; i < rows.length; i++) {
     h += '<div class="ro">';
     for (j = 0; j < rows[i].length; j++) h += '<button class="op" type="button" data-s="' + rows[i][j] + '">' + W[rows[i][j]] + '</button>';
     h += '</div>';
   }
   mStyle.innerHTML = h;
+  mTabs.innerHTML = '<button class="tb" type="button" data-g="1">' + CFG.lang.tabs[0] + '</button><button class="tb" type="button" data-g="2">' + CFG.lang.tabs[1] + '</button>';
   mPal.innerHTML = '';
   for (i = 0; i < PAL_ORDER.length; i++) {
     var sp = doc.createElement('span'), cv = doc.createElement('canvas'), c, P = PALETTES[PAL_ORDER[i]].p;
@@ -2178,7 +3513,9 @@ function buildMenu() {
       c.beginPath(); c.arc(32, 32, 27, a0, a1, false); c.arc(32, 32, 15, a1, a0, true); c.closePath();
       c.fillStyle = hsl(P[j][0], P[j][1], P[j][2]); c.fill();
     }
-    sp.appendChild(cv); mPal.appendChild(sp);
+    sp.appendChild(cv);
+    if (i % 4 === 0) { ro = doc.createElement('div'); ro.className = 'ro'; mPal.appendChild(ro); }
+    ro.appendChild(sp);
   }
   mTone.innerHTML = '';
   for (i = 0; i < TONES.length; i++) {
@@ -2190,13 +3527,18 @@ function buildMenu() {
   paintTones();
 }
 function markMenu() {
-  var bs = mStyle.getElementsByTagName('button'), ps = mPal.childNodes, ts = mTone.childNodes, i;
+  var bs = mStyle.getElementsByTagName('button'), ps = mPal.getElementsByTagName('span'), ts = mTone.childNodes, i;
   for (i = 0; i < bs.length; i++) setClass(bs[i], 'sel', bs[i].getAttribute('data-s') === LOOK.style);
   for (i = 0; i < ps.length; i++) setClass(ps[i], 'sel', ps[i].getAttribute('data-p') === applied.pal);
   for (i = 0; i < ts.length; i++) setClass(ts[i], 'sel', ts[i].getAttribute('data-t') === LOOK.tone);
 }
 function poke() { clearTimeout(menuT); menuT = setTimeout(closeMenu, 12000); }
-function openMenu() { markMenu(); menuOn = true; setClass(doc.body, 'menu', true); poke(); }
+function turnTo(n) {
+  var tabs = mTabs.childNodes;
+  page = n; setClass(menuEl, 'two', n === 2);
+  for (var i = 0; i < tabs.length; i++) setClass(tabs[i], 'sel', i === n - 1);
+}
+function openMenu() { turnTo(1); markMenu(); menuOn = true; setClass(doc.body, 'menu', true); poke(); }
 function closeMenu() { menuOn = false; clearTimeout(menuT); setClass(doc.body, 'menu', false); }
 function setLook(style, pal, tone) {
   LOOK.style = style; LOOK.pal = pal; if (tone) LOOK.tone = tone;
@@ -2254,7 +3596,7 @@ function tick() {
   lastWork = t; lastTick = Date.now();
   var now = clockNow();
   try {
-    // when the paper turns dark or light by itself, the notebook and the ledger are drawn again halfway through the paper's slow fade
+    // when the paper turns dark or light by itself, some styles are painted again halfway through the paper's slow fade
     if (checkLook(now, false) === 2) redrawAt = t + 20000;
     if (redrawAt && t >= redrawAt) { redrawAt = 0; restart(); }
     setText(now); drift(now); daily(now);
@@ -2357,7 +3699,7 @@ doc.addEventListener('click', function (e) {
   keepAwake();
   var el = e.target, hit = null;
   while (el && el.getAttribute && el !== doc.body) {
-    if (el.getAttribute('data-s') || el.getAttribute('data-p') || el.getAttribute('data-t')) { hit = el; break; }
+    if (el.getAttribute('data-s') || el.getAttribute('data-p') || el.getAttribute('data-t') || el.getAttribute('data-g')) { hit = el; break; }
     el = el.parentNode;
   }
   var r = face.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
@@ -2365,7 +3707,8 @@ doc.addEventListener('click', function (e) {
   try {
     if (menuOn) {
       if (hit) {
-        if (hit.getAttribute('data-s')) setLook(hit.getAttribute('data-s'), null);
+        if (hit.getAttribute('data-g')) turnTo(+hit.getAttribute('data-g'));
+        else if (hit.getAttribute('data-s')) setLook(hit.getAttribute('data-s'), null);
         else if (hit.getAttribute('data-p')) setLook(LOOK.style, hit.getAttribute('data-p'));
         else setLook(LOOK.style, LOOK.pal, hit.getAttribute('data-t'));
         markMenu(); poke();
@@ -2382,6 +3725,7 @@ doc.addEventListener('click', function (e) {
     if (rq) { var p = rq.call(de); if (p && p.then) p.then(null, function () {}); }
   } catch (x) {}
 }, false);
+win.addEventListener('hashchange', function () { try { if (readPlace()) restart(); } catch (e) { fault(e); } }, false);
 doc.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
 doc.addEventListener('gesturestart', function (e) { e.preventDefault(); }, false);
 doc.addEventListener('contextmenu', function (e) { e.preventDefault(); }, false);
@@ -2405,7 +3749,7 @@ if (CFG.debug) win.clockDebug = {   // for testing from the browser console
     return out;
   },
   state: function () {
-    var out = { plain: plain, faults: faults.length, night: night, look: applied.style + '/' + applied.pal, slow: SLOW.el.width, fast: FAST.el.width };
+    var out = { plain: plain, faults: faults.length, night: night, look: applied.style + '/' + applied.pal, hand: applied.hand, place: PLACE, slow: SLOW.el.width, fast: FAST.el.width };
     for (var i = 0; i < RINGS.length; i++) out[RINGS[i].name] = { key: RINGS[i].ring && RINGS[i].ring.key, shown: +RINGS[i].shown.toFixed(4) };
     return out;
   },
@@ -2415,7 +3759,7 @@ if (CFG.debug) win.clockDebug = {   // for testing from the browser console
     if (many) {                                                   // or over many made-up minute rings, at one hour of the day
       var n5 = [0, 0, 0, 0, 0], R0 = RINGS[2];
       for (var s = 0; s < many; s++) {
-        var rg = makeRing(R0, seedOf(s * 7919 + 13, R0.salt), function () { return weightsFor(23, applied.pal); }, { style: applied.style, pal: applied.pal });
+        var rg = makeRing(R0, seedOf(s * 7919 + 13, R0.salt), function () { return weightsFor(23, applied.pal); }, lookOf(R0, clockNow()));
         for (var q = 0; q < rg.fields.length; q++) n5[rg.fields[q].c - 1]++;
       }
       return n5.join(' ') + '  expected ' + JSON.stringify(weightsFor(23, applied.pal));
@@ -2431,9 +3775,25 @@ if (CFG.debug) win.clockDebug = {   // for testing from the browser console
     var out = {}, now = clockNow();
     for (var i = 0; i < RINGS.length; i++) {
       var R = RINGS[i], t = ms();
-      for (var n = 0; n < 5; n++) makeRing(R, seedOf(R.key + n, R.salt), function () { return weightsFor(now.getHours(), applied.pal); }, { style: applied.style, pal: applied.pal });
+      for (var n = 0; n < 5; n++) makeRing(R, seedOf(R.key + n, R.salt), function () { return weightsFor(now.getHours(), applied.pal); }, lookOf(R, now));
       out[R.name] = Math.round((ms() - t) / 5 * 10) / 10;
     }
+    return out;
+  },
+  sky: function (t) { t = t || clockNow().getTime(); return { sun: +sunHeight(t).toFixed(2), moon: +moonHeight(t).toFixed(2), age: +moonAge(t).toFixed(3) }; },
+  relay: function () { return relayOrder(RINGS[0].key).join(' '); },
+  same: function (steps) {                                        // is each ring the same painted bit by bit as painted in one go? Counts the pixels that differ.
+    var out = {};
+    for (var i = 0; i < RINGS.length; i++) {
+      var R = RINGS[i], c = R.cv.ctx, w = R.cv.el.width, a, b, n = 0, q;
+      c.clearRect(0, 0, w, w); resetMarks(R); paintTo(R, 1, 1e9); a = c.getImageData(0, 0, w, w).data;
+      c.clearRect(0, 0, w, w); resetMarks(R);
+      for (q = 1; q <= steps; q++) paintTo(R, q / steps, 1e9);
+      b = c.getImageData(0, 0, w, w).data;
+      for (q = 0; q < a.length; q += 4) if (Math.abs(a[q] - b[q]) + Math.abs(a[q + 1] - b[q + 1]) + Math.abs(a[q + 2] - b[q + 2]) + Math.abs(a[q + 3] - b[q + 3]) > 12) n++;
+      out[R.name] = n;
+    }
+    restart();
     return out;
   },
   jump: function (sec) { if (TEST) { TEST_START = (TEST_START === null ? BOOT : TEST_START) + sec * 1000; tick(); } },   // move the pretend clock
@@ -2449,7 +3809,7 @@ function debug() {
   dbg.style.display = 'block';
   var up = Math.floor((t - BOOT) / 60000), p = [];
   for (var i = 0; i < RINGS.length; i++) p.push(RINGS[i].name + ' ' + Math.round(RINGS[i].shown * 100) + '%');
-  dbg.textContent = 'Time by numbers ' + VERSION + '  ' + applied.style + '/' + applied.pal + '/' + applied.tone + (TEST ? '  test x' + SPEED : '') + '   ' + fpsShown + ' fps, work ' + busyShown + ' ms/s, slowest frame ' + worstShown + ' ms' +
+  dbg.textContent = 'Time by numbers ' + VERSION + '  ' + applied.style + (applied.hand !== applied.style ? ' (' + applied.hand + ')' : '') + '/' + applied.pal + '/' + applied.tone + (TEST ? '  test x' + SPEED : '') + '   ' + fpsShown + ' fps, work ' + busyShown + ' ms/s, slowest frame ' + worstShown + ' ms' +
     '\nup ' + Math.floor(up / 60) + 'h ' + (up % 60) + 'm   ' + p.join('  ') + '   marks ' + drawn +
     '\nerrors last hour ' + faults.length + (lastFault ? '   last: ' + lastFault : '') + (lock ? '   screen kept on' : '');
 }

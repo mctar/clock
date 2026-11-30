@@ -1,16 +1,19 @@
 # Time by numbers
 
 A wall clock that paints itself by numbers. It grew out of a paint-by-number timer in a workshop slide deck.
-It paints in six styles (oil, watercolour, crayon, cut paper, mosaic and ink) with eight palettes, on light,
-toned, dark or black paper. Two more styles are opposites. In Renaissance a polymath fills the rings with
-drawings, different every hour. In Ledger a clerk fills in a ruled sheet by the book, the same every day.
-Tap the digits to choose.
+It has twelve styles and twelve palettes, on light, toned, dark or black paper. Tap the digits to choose.
+
+- Six styles paint numbered fields: **oil, watercolour, crayon, cut paper, mosaic and ink**.
+- Six do something else with the rings. In **Renaissance** a polymath fills them with drawings. In **Ledger** a clerk
+  fills in a ruled sheet. **Knit** knits them, stitch by stitch. **Woodcut** carves pictures out of solid ink.
+  **Almanac** shows the sky where the clock hangs. **Moss** grows, with the seasons.
+- **Relay** lets all twelve take turns, an hour each. **Daily** picks a different one each day.
 
 **Live at [clock.btrbot.com](https://clock.btrbot.com/)**
 
 ## How to read it
 
-Three rings of hand-drawn, numbered fields, painted in clockwise from the top:
+Three rings, filled in clockwise from the top. In the six painted styles they are made of hand-drawn, numbered fields:
 
 | Ring | Fields | Painted over | Washes off |
 | --- | --- | --- | --- |
@@ -32,9 +35,9 @@ Three rings of hand-drawn, numbered fields, painted in clockwise from the top:
 
 ## Styles and palettes
 
-Tap the digits in the middle. The digits make way for a small menu: the styles in words, the palettes as
-little rings of their five paints, and the papers as a row of dots. The clock repaints around the menu as soon
-as you choose. Tap anywhere else, or wait twelve seconds, and the digits come back. Nothing else on the clock is
+Tap the digits in the middle. The digits make way for a small menu with two pages. **Styles** lists them by name.
+**Colours** shows the palettes as little rings of their five paints, and the papers as a row of dots. The clock
+repaints around the menu as soon as you choose. Tap anywhere else, or wait twelve seconds, and the digits come back. Nothing else on the clock is
 touchable, and nothing is shown until you tap.
 
 | Style | What it looks like | Own palette |
@@ -47,14 +50,20 @@ touchable, and nothing is shown until you tap.
 | **Ink** | Broad ink strokes in greys that dry into white streaks, on fibrous paper, with a small red seal at the end of each hour. | Sumi: ink greys with a touch of vermilion |
 | **Renaissance** | No fields and no numbers: a polymath's notebook drawn with a quill on laid paper. See below. | Codex: iron-gall ink, sepia, red chalk, ochre, white chalk |
 | **Ledger** | The opposite of Renaissance: a ruled sheet, filled in one cell at a time by a fixed rule, the same every day. See below. | Ledger: bottle green, ledger green, sage, straw, cream |
-| **Daily** | A different style each day, with its own palette: Renaissance on Sunday, Ledger on Monday, and the six media in turn on the other days (oil, watercolour, crayon, cut paper, mosaic, ink, then oil again). It changes at midnight, when all three rings wash off anyway. | |
+| **Knit** | Wool, stitch by stitch, over a knitting chart, with a wooden needle at "now". See below. | Lopi: black sheep, fjord blue, madder red, oatmeal, white |
+| **Woodcut** | A block of solid ink, carved into a picture one gouge at a time. See below. | Ember: printer's black, crimson, persimmon, gold, cream |
+| **Almanac** | The sky over the clock: its colours, the sun and moon, and the constellations. See below. | Sky: midnight, deep blue, dusk, sunrise, daylight |
+| **Moss** | Lichens, star moss and spores growing on stone, in the colours of the season. See below. | Moss: peat, moss, new leaves, rust, reindeer lichen |
+| **Relay** | Each hour is done by a different style. See below. | Dusk |
+| **Daily** | A different style each day, with its own palette: Renaissance on Sunday, Ledger on Monday and Relay on Saturday. The other ten take turns from Tuesday to Friday, so each comes round every two and a half weeks. It changes at midnight, when all three rings are cleared anyway. | |
 
 Any palette goes with any style. Choosing a style also brings back its own palette; choose a palette after
-that to mix. The fields and numbers stay the same whichever style and palette you pick. Only the medium changes.
+that to mix. In the six painted styles the fields and numbers stay the same whichever style you pick. Only the
+medium changes.
 
 ### Paper
 
-The dots under the palettes choose the paper, from light to black:
+The dots under the palettes, on the Colours page, choose the paper, from light to black:
 
 | Dot | Paper |
 | --- | --- |
@@ -116,6 +125,85 @@ then on to the next.
   darkest end is. When Auto turns the paper dark or light, the sheet is filled in again in the new colours.
 - Any palette works with it. Dusk runs from violet at night to amber in the morning.
 
+### Knit
+
+A round-yoke sweater, seen from above, is a set of patterned rings already. Each ring is knitted up the column from
+the neck, then on to the next column. A knitting pattern is a recipe, but followed by hand, so Knit falls somewhere
+between Ledger and Renaissance.
+
+| Ring | Knitting | One repeat of the pattern |
+| --- | --- | --- |
+| **Hours** | 13 rows, 12 repeats of 20 stitches | an hour, so you can count the hours |
+| **Minutes** | 9 rows, 12 repeats of 15 stitches | five minutes |
+| **Seconds** | 6 rows, 12 repeats of 10 stitches | five seconds |
+
+- **The chart** lies under the knitting, with a dot for every stitch of the pattern, so you can see what is coming.
+- **The date picks the yarns**, and each ring picks its own pattern: roses, spruces, snowflakes, diamonds, zigzags,
+  sheep, hearts and more.
+- **A wooden needle** holds the stitches of the column being knitted.
+- **A full ring is pulled out again**: the yarn runs back the way it came, still curly.
+
+### Woodcut
+
+Every other style adds something. This one takes it away. Each ring starts as a solid block of ink, and time carves
+it into a picture. The cuts run along the shapes, broad where it is light and fine where it is dark.
+
+- **The hours ring** is a panorama all the way round: mountains, hills with spruces, water, a cabin and a boat. The
+  sky is as light as the hour. At night it is almost uncut, with stars and a moon; by day it is opened up, with a sun;
+  and at dawn and dusk it glows low down.
+- **The minutes ring** is a small panorama, big waves, or the grain and knots of the wood itself.
+- **The seconds ring** is scales, rays, waves or wood grain.
+- On the two slow rings the gouge rests where it stopped. On all three, shavings curl away from the last few cuts.
+- **When the picture is done**, a roller inks the block over for the next one.
+- On dark paper the cuts are pale in a dark block. When Auto turns the paper dark or light, the picture is carved
+  again in the new colours.
+
+### Almanac
+
+The sky where the clock hangs, worked out on the tablet. It needs no network, so it shows a clear sky, not the weather.
+
+| Ring | What it shows |
+| --- | --- |
+| **Hours** | The colours of the sky at each moment, from the horizon (inside) to overhead (outside). The sun and the moon are stamped in every half hour, as high up as they stood, with the moon in its phase. The times of sunrise and sunset are printed where they fall. |
+| **Minutes** | A band of night sky with nine of the twelve constellations that are highest up that hour, each with its name. Each minute also adds one small star of its own. |
+| **Seconds** | The moon goes round in its current phase, over its light on the water. |
+
+- The positions use the usual short formulas. For an exact place, sunrise and sunset match published times to about a
+  minute, and the moon's phase matches four known eclipses. A place guessed from the time zone can be well off if
+  you are far from its city. Hills and buildings on your horizon are not taken into account.
+- Each constellation is turned to fit the ring, but never mirrored. The single small stars are only decoration.
+
+**Where the clock hangs.** It guesses from the tablet's time zone, which gives the city that zone is named after:
+Oslo for all of mainland Norway, for example. To set a better place, open the clock once with the latitude and
+longitude after a `#`:
+
+`https://clock.btrbot.com/#place=69.6,19`
+
+- South and west are negative numbers.
+- What comes after a `#` is never sent to the server. The clock rounds it to a tenth of a degree (about ten kilometres),
+  keeps it on the tablet, and takes it out of the address.
+- `#place=off` forgets it and goes back to the time zone.
+- Moss uses the place too, but only to tell which half of the world it is in, for the seasons.
+
+### Moss
+
+Neither drawn nor calculated: grown, on stone. It spreads round the ring and stops at "now".
+
+- **Hours**: lichens, each growing outwards lobe by lobe from where it took hold. **Minutes**: star moss in colonies,
+  each tuft opening in three steps. **Seconds**: spores, let go in small clouds.
+- **The season decides the colours**: fresh green in spring, deep green in summer, rust in autumn, and pale in winter,
+  with frost. One season slides into the next.
+- **When a ring is full** it dries out, turns brown, crumbles and blows away.
+- It works with any palette, because the season only decides how much there is of each of its five paints.
+
+### Relay
+
+Twelve hours, twelve styles. Each hour on the hours ring is a panel of its own, done by a different style. The panel
+stays empty until its hour comes. The minutes and seconds rings are done by whichever style has the hour.
+
+- Each half of the day has its own order, and every style gets one turn in it. The same date always has the same order.
+- They all share one palette, which holds the picture together. Dusk is the default, and any palette works.
+
 ### Keeping the choice
 
 The choice is saved on the tablet, so it survives reloads and restarts. A `style`, `palette` or `theme` in the
@@ -137,12 +225,22 @@ address takes precedence over the menu, so leave them out of Fully's Start URL i
 - Each style: [oil](https://clock.btrbot.com/?style=oil), [watercolour](https://clock.btrbot.com/?style=watercolour),
   [crayon](https://clock.btrbot.com/?style=crayon), [cut paper](https://clock.btrbot.com/?style=paper),
   [mosaic](https://clock.btrbot.com/?style=mosaic), [ink](https://clock.btrbot.com/?style=ink),
-  [renaissance](https://clock.btrbot.com/?style=renaissance), [ledger](https://clock.btrbot.com/?style=ledger).
+  [renaissance](https://clock.btrbot.com/?style=renaissance), [ledger](https://clock.btrbot.com/?style=ledger),
+  [knit](https://clock.btrbot.com/?style=knit), [woodcut](https://clock.btrbot.com/?style=woodcut),
+  [almanac](https://clock.btrbot.com/?style=almanac), [moss](https://clock.btrbot.com/?style=moss),
+  [relay](https://clock.btrbot.com/?style=relay).
 - [clock.btrbot.com/?style=renaissance&at=11:59:30](https://clock.btrbot.com/?style=renaissance&at=11:59:30) shows a whole
   morning's notebook page just before noon; [with theme=toned](https://clock.btrbot.com/?style=renaissance&theme=toned&at=11:59:30)
   on toned paper; [at=23:59:30](https://clock.btrbot.com/?style=renaissance&at=23:59:30) the evening's, in chalk.
 - [clock.btrbot.com/?style=ledger&at=11:59:50](https://clock.btrbot.com/?style=ledger&at=11:59:50) shows a whole morning's
   sheet just before noon; [at=23:59:50](https://clock.btrbot.com/?style=ledger&at=23:59:50) the afternoon and evening, at night.
+- [Relay just before noon](https://clock.btrbot.com/?style=relay&at=11:59:30) shows all twelve styles at once.
+- [Knit](https://clock.btrbot.com/?style=knit&at=11:59:50) and [Moss](https://clock.btrbot.com/?style=moss&at=11:59:50) ten
+  seconds before noon show how each clears all three rings.
+- [Almanac at midsummer](https://clock.btrbot.com/?style=almanac&at=11:59:30&on=06-21) and
+  [in December](https://clock.btrbot.com/?style=almanac&at=11:59:30&on=12-21): the same morning in two seasons.
+- Moss in [spring](https://clock.btrbot.com/?style=moss&at=11:50&on=04-15), [summer](https://clock.btrbot.com/?style=moss&at=11:50&on=07-15),
+  [autumn](https://clock.btrbot.com/?style=moss&at=11:50&on=10-15) and [winter](https://clock.btrbot.com/?style=moss&at=11:50&on=01-15).
 - [clock.btrbot.com/?debug=1](https://clock.btrbot.com/?debug=1) adds a status line: style, frames per second, how many
   milliseconds of work each second takes, uptime, errors, how far each ring is painted.
 
@@ -154,14 +252,18 @@ Add these to the address, for example `https://clock.btrbot.com/?lang=no&night=2
 
 | Setting | What it does |
 | --- | --- |
-| `style=ink` | Paint in one style: `oil`, `watercolour`, `crayon`, `paper` (cut paper), `mosaic`, `ink`, `renaissance`, `ledger`, or `daily` for a different one each day. Overrides the menu. |
-| `palette=harbour` | Paint with one palette: `dusk`, `harbour`, `orchard`, `clay`, `bauhaus`, `sumi`, `codex`, `ledger`. Left out: the style's own. Overrides the menu. |
+| `style=ink` | Paint in one style: `oil`, `watercolour`, `crayon`, `paper` (cut paper), `mosaic`, `ink`, `renaissance`, `ledger`, `knit`, `woodcut`, `almanac`, `moss`, `relay` for a different one each hour, or `daily` for a different one each day. Overrides the menu. |
+| `palette=harbour` | Paint with one palette: `dusk`, `harbour`, `orchard`, `clay`, `bauhaus`, `sumi`, `codex`, `ledger`, `lopi`, `ember`, `sky`, `moss`. Left out: the style's own. Overrides the menu. |
 | `theme=black` | The paper: `auto` (light by day, dark at night), `light`, `toned`, `dark` or `black`. Overrides the menu. |
 | `lang=no` / `lang=is` | Date and menu in Norwegian or Icelandic. English if left out. |
 | `h12=1` | 12-hour clock, with am or pm on the date line. |
 | `date=0` | No date line. |
 | `night=21-6` | When Auto goes dark (also `21:30-6:45`). `night=off` keeps it light all the time. |
 | `fps=15` | How many times a second the seconds ring is painted (default 25). Lower it if an old tablet runs warm or stutters. |
+| `#place=60,11` | Where the clock hangs, for Almanac (and for Moss's seasons). It goes last, after everything else. See [Almanac](#almanac). |
+
+To try things out, `at=14:59:30` starts at another time, `on=06-21` on another date (or `on=2027-06-21`), and
+`speed=60` makes time run faster.
 
 ## Putting it on the Android tablet
 
@@ -223,10 +325,13 @@ How it is hosted: the GitHub repo `mctar/clock` publishes from `main` with GitHu
   kept small, so an old tablet doesn't redraw the whole face every frame. On a 2026 laptop, a whole minute
   of seconds painting takes 1 to 8 ms of work, depending on the style, and the clock as a whole uses about
   1% of one processor core. In Renaissance, a whole twelve-hour notebook page is drawn up in under 3 ms and
-  painted in about 7 ms. Ledger is the lightest of all: about 1 ms of work a second. The debug line (`?debug=1`) shows the work per second on the tablet itself.
+  painted in about 7 ms. Ledger is the lightest of all: about 1 ms of work a second. Knit, Woodcut, Almanac and Moss
+  are made of up to about 7,000 small marks to a ring, but none of them takes longer than Oil to paint three full rings
+  (about 45 ms). Woodcut and Relay take the longest to plan a new hours ring, about 10 ms. The debug line
+  (`?debug=1`) shows the work per second on the tablet itself.
 - **Effects that change over time are cheap.** The gloss of fresh paint is redrawn about twelve times a
   second on the small seconds layer and every second and a half on the rest. The paper grain is one small
-  image made at start. The wash is a few sweeps of an eraser over a copy of the old paint.
+  image made at start. However a ring is cleared, it is done by erasing a copy of the old one.
 - **A watchdog restarts the heartbeat** if it ever stops.
 - **Errors are counted.** 20 in an hour and the painting starts fresh. At 60, the clock shows digits only,
   then tries painting again after an hour without errors. Showing the time always comes first.
@@ -259,4 +364,16 @@ Everything is in `index.html`:
   each one is at each time of day, `makeStudies` plans the pen's day, and `lineOfMinute` draws the seconds ring.
 - The Ledger's sheets are set in `SHEET` (columns and rows for each ring), filled in by `makeLedger`, and coloured by
   `daylight` on the hours ring. `sheetSVG` prints the ruled lines.
-- Which style each day gets under Daily is in `dailyStyle`.
+- Knit: `GAUGE` sets the rows and stitches, `MOTIFS` the patterns, `PATTERNS` which ring can have which, and `YARNS`
+  the colours of each day. `drawStitch` draws a stitch.
+- Woodcut: `carveLand`, `carveSea`, `carveGrain`, `carveScales` and `carveRays` are the pictures. `carve` turns a line
+  and a tone into cuts.
+- Almanac: `STARS` holds the constellations (right ascension, declination and brightness for each star, then the lines
+  between them), `skyColours` the colours of the sky for each height of the sun, and `ZONES` the place for each time zone.
+- Moss: `seasons` and `mossWeights` set the colours through the year, and `makeMoss` grows the rings.
+- These four lay their marks down through `series`, each at its own moment and always in the same order. So the
+  picture comes out the same live as after a reload. With `?debug=1`, `clockDebug.same(60)` in the browser console
+  checks this by counting the pixels that differ.
+- Relay: `relayOrder` sets whose hour it is, and `makeRelay` puts the panels together.
+- How each style's full ring is cleared is in `WIPES`.
+- Which style each day gets under Daily is in `dailyStyle`, and the ten that take turns are in `TURNS`.
