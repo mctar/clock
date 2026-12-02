@@ -1,13 +1,15 @@
 # Time by numbers
 
 A wall clock that paints itself by numbers. It grew out of a paint-by-number timer in a workshop slide deck.
-It has twelve styles and twelve palettes, on light, toned, dark or black paper. Tap the digits to choose.
+It has seventeen styles and seventeen palettes, on light, toned, dark or black paper. Tap the digits to choose.
 
 - Six styles paint numbered fields: **oil, watercolour, crayon, cut paper, mosaic and ink**.
-- Six do something else with the rings. In **Renaissance** a polymath fills them with drawings. In **Ledger** a clerk
-  fills in a ruled sheet. **Knit** knits them, stitch by stitch. **Woodcut** carves pictures out of solid ink.
-  **Almanac** shows the sky where the clock hangs. **Moss** grows, with the seasons.
-- **Relay** lets all twelve take turns, an hour each. **Daily** picks a different one each day.
+- Eleven do something else with the rings. In **Renaissance** a polymath fills them with drawings. In **Ledger** a
+  clerk fills in a ruled sheet. **Knit** knits them, stitch by stitch. **Woodcut** carves pictures out of solid ink.
+  **Almanac** shows the sky where the clock hangs. **Moss** grows, with the seasons. **Holly** is Christmas: a wreath,
+  lights and snow. **Maths** is an exercise book. **Ants** dig an ant farm. **Railway** lays a line and runs trains on
+  it. **Spectre** lays aperiodic tiles: the single shape that covers a plane in a pattern that never repeats.
+- **Relay** lets twelve of them take turns, an hour each. **Daily** picks a different one each day.
 
 **Live at [clock.btrbot.com](https://clock.btrbot.com/)**
 
@@ -35,9 +37,10 @@ Three rings, filled in clockwise from the top. In the six painted styles they ar
 
 ## Styles and palettes
 
-Tap the digits in the middle. The digits make way for a small menu with two pages. **Styles** lists them by name.
-**Colours** shows the palettes as little rings of their five paints, and the papers as a row of dots. The clock
-repaints around the menu as soon as you choose. Tap anywhere else, or wait twelve seconds, and the digits come back. Nothing else on the clock is
+Tap the digits in the middle. A round menu takes their place, covering the seconds ring while it is open. It has two
+pages. **Styles** lists them by name, in as many rows as it takes to fit the circle in your language. **Colours** shows
+the palettes as little rings of their five paints, and the papers as a row of dots. The clock repaints around the
+menu as soon as you choose. Tap anywhere else, or wait twelve seconds, and the digits come back. Nothing else on the clock is
 touchable, and nothing is shown until you tap.
 
 | Style | What it looks like | Own palette |
@@ -54,8 +57,13 @@ touchable, and nothing is shown until you tap.
 | **Woodcut** | A block of solid ink, carved into a picture one gouge at a time. See below. | Ember: printer's black, crimson, persimmon, gold, cream |
 | **Almanac** | The sky over the clock: its colours, the sun and moon, and the constellations. See below. | Sky: midnight, deep blue, dusk, sunrise, daylight |
 | **Moss** | Lichens, star moss and spores growing on stone, in the colours of the season. See below. | Moss: peat, moss, new leaves, rust, reindeer lichen |
+| **Holly** | Christmas: a wreath of fir, holly and berries, a string of lights that twinkle, and snow falling. See below. | Holly: spruce, holly, berry, gold, snow |
+| **Maths** | An exercise book on squared paper: a graph each hour, the sieve of Eratosthenes, and tally marks. See below. | Maths: ink, blue, red pen, green, orange |
+| **Ants** | An ant farm being dug, a trail of ants carrying leaves, and one ant running round. See below. | Soil: ant, earth, leaf, sand, pale sand |
+| **Railway** | A line laid through the country with a station every hour, a goods train made up minute by minute, and a toy train. See below. | Rail: coal, oxblood, green, mustard, cream |
+| **Spectre** | Aperiodic tiles laid one by one: the Spectre, a single shape that tiles the plane but never in a repeating pattern. See below. | Spectre: indigo, sea blue, rose, apricot, cream |
 | **Relay** | Each hour is done by a different style. See below. | Dusk |
-| **Daily** | A different style each day, with its own palette: Renaissance on Sunday, Ledger on Monday and Relay on Saturday. The other ten take turns from Tuesday to Friday, so each comes round every two and a half weeks. It changes at midnight, when all three rings are cleared anyway. | |
+| **Daily** | A different style each day, with its own palette: Renaissance on Sunday, Ledger on Monday and Relay on Saturday. Fourteen others take turns from Tuesday to Friday, so each comes round about every three and a half weeks. Holly has the Sundays of Advent and 24 to 26 December. It changes at midnight, when all three rings are cleared anyway. | |
 
 Any palette goes with any style. Choosing a style also brings back its own palette; choose a palette after
 that to mix. In the six painted styles the fields and numbers stay the same whichever style you pick. Only the
@@ -196,12 +204,67 @@ Neither drawn nor calculated: grown, on stone. It spreads round the ring and sto
 - **When a ring is full** it dries out, turns brown, crumbles and blows away.
 - It works with any palette, because the season only decides how much there is of each of its five paints.
 
+### Holly
+
+Christmas on the wall. It fades away when a ring is full, like lights going out.
+
+- **Hours**: a wreath going round, fir twigs all pointing the same way, with sprigs of spiky, glossy holly and
+  clusters of berries.
+- **Minutes**: a string of old-fashioned lights, one more lit every minute in red, gold, green and white. Every
+  second and a half a few of them flare up. The unlit bulbs are there from the start, as outlines on the wire.
+- **Seconds**: snow falling through the night, a few flakes a second.
+
+### Maths
+
+An exercise book on squared paper. When a ring is full, it is rubbed out.
+
+- **Hours**: a graph for every hour: first the axes, then the curve, drawn over most of the hour, then its formula.
+  Twelve of sixteen functions each half day, from `y = sin x` to `y = x sin x`.
+- **Minutes**: the sieve of Eratosthenes. Each minute its number is written down. A prime is ringed in red. Any other
+  number is struck out in the colour of its smallest prime factor: blue for 2, red for 3, green for 5, orange for 7.
+- **Seconds**: a tally, four strokes and the fifth across them in red, twelve groups to the minute.
+
+### Ants
+
+An ant farm. Everything fades when a ring is full.
+
+- **Hours**: a band of sand between glass. The colony digs one long gallery round the ring, with side tunnels ending in
+  chambers for eggs, young and seeds. What is dug out is heaped above the surface, so the heap shows how far the
+  hour has got. Ants are at work all along the gallery, and one is still digging at the end of it.
+- **Minutes**: a trail of ants marching round, most of them carrying a piece of leaf, a few going the other way.
+- **Seconds**: one ant runs once round the ring every minute, legs going, leaving a faint scent trail behind it.
+
+### Railway
+
+A model railway. Everything stands on its track, so on the lower half of the clock the trains run upside down, as on a
+layout seen from above.
+
+- **Hours**: the line is laid sleeper by sleeper through the country, past trees, houses and telegraph poles, with a
+  station at every hour. Each station's sign shows its hour.
+- **Minutes**: a goods train is made up. The engine waits in the minute that is running, and every minute it moves on
+  and leaves another wagon behind: box vans, tanks, coal hoppers, logs, containers and crates, with the brake van at
+  the back. On the hour the whole train pulls out and the line goes with it.
+- **Seconds**: a little train, an engine and two coaches, goes once round every minute, leaving its smoke behind.
+
+### Spectre
+
+In 2023 David Smith, Joseph Myers, Craig Kaplan and Chaim Goodman-Strauss found the Spectre: a single tile that covers
+the whole plane without gaps, overlaps or ever being turned over, but only in patterns that never repeat.
+
+- Behind the rings lies such a plane, built on the tablet with their substitution rules: a patch of about 35,000 tiles,
+  checked to have no overlaps and no gaps. Each ring is a window onto it, turned and moved somewhere new each time.
+- The tiles are laid clockwise, one at a time, over their printed outlines. The tiles are larger on the outer rings.
+- A tile's colour says which part of the pattern it belongs to. The pairs at the heart of it, called mystics, are
+  the darkest.
+- The edges are drawn as S-curves, the shape that makes the tile fit only one way up.
+
 ### Relay
 
 Twelve hours, twelve styles. Each hour on the hours ring is a panel of its own, done by a different style. The panel
 stays empty until its hour comes. The minutes and seconds rings are done by whichever style has the hour.
 
-- Each half of the day has its own order, and every style gets one turn in it. The same date always has the same order.
+- Each half of the day draws twelve of the sixteen styles, in an order of its own. The same date always has the same
+  order. Holly only joins in December.
 - They all share one palette, which holds the picture together. Dusk is the default, and any palette works.
 
 ### Keeping the choice
@@ -234,7 +297,11 @@ address takes precedence over the menu, so leave them out of Fully's Start URL i
   on toned paper; [at=23:59:30](https://clock.btrbot.com/?style=renaissance&at=23:59:30) the evening's, in chalk.
 - [clock.btrbot.com/?style=ledger&at=11:59:50](https://clock.btrbot.com/?style=ledger&at=11:59:50) shows a whole morning's
   sheet just before noon; [at=23:59:50](https://clock.btrbot.com/?style=ledger&at=23:59:50) the afternoon and evening, at night.
-- [Relay just before noon](https://clock.btrbot.com/?style=relay&at=11:59:30) shows all twelve styles at once.
+- [Relay just before noon](https://clock.btrbot.com/?style=relay&at=11:59:30) shows twelve styles at once.
+- [Holly](https://clock.btrbot.com/?style=holly&at=23:59:30), [Maths](https://clock.btrbot.com/?style=maths&at=11:59:30),
+  [Ants](https://clock.btrbot.com/?style=ants&at=11:59:30), [Spectre](https://clock.btrbot.com/?style=spectre&at=11:59:30),
+  and [Railway five seconds before the hour](https://clock.btrbot.com/?style=railway&at=10:59:55), when the goods train
+  pulls out.
 - [Knit](https://clock.btrbot.com/?style=knit&at=11:59:50) and [Moss](https://clock.btrbot.com/?style=moss&at=11:59:50) ten
   seconds before noon show how each clears all three rings.
 - [Almanac at midsummer](https://clock.btrbot.com/?style=almanac&at=11:59:30&on=06-21) and
@@ -252,8 +319,8 @@ Add these to the address, for example `https://clock.btrbot.com/?lang=no&night=2
 
 | Setting | What it does |
 | --- | --- |
-| `style=ink` | Paint in one style: `oil`, `watercolour`, `crayon`, `paper` (cut paper), `mosaic`, `ink`, `renaissance`, `ledger`, `knit`, `woodcut`, `almanac`, `moss`, `relay` for a different one each hour, or `daily` for a different one each day. Overrides the menu. |
-| `palette=harbour` | Paint with one palette: `dusk`, `harbour`, `orchard`, `clay`, `bauhaus`, `sumi`, `codex`, `ledger`, `lopi`, `ember`, `sky`, `moss`. Left out: the style's own. Overrides the menu. |
+| `style=ink` | Paint in one style: `oil`, `watercolour`, `crayon`, `paper` (cut paper), `mosaic`, `ink`, `renaissance`, `ledger`, `knit`, `woodcut`, `almanac`, `moss`, `holly`, `maths`, `ants`, `railway`, `spectre`, `relay` for a different one each hour, or `daily` for a different one each day. Overrides the menu. |
+| `palette=harbour` | Paint with one palette: `dusk`, `harbour`, `orchard`, `clay`, `bauhaus`, `sumi`, `codex`, `ledger`, `lopi`, `ember`, `sky`, `moss`, `holly`, `maths`, `soil`, `rail`, `spectre`. Left out: the style's own. Overrides the menu. |
 | `theme=black` | The paper: `auto` (light by day, dark at night), `light`, `toned`, `dark` or `black`. Overrides the menu. |
 | `lang=no` / `lang=is` | Date and menu in Norwegian or Icelandic. English if left out. |
 | `h12=1` | 12-hour clock, with am or pm on the date line. |
@@ -325,9 +392,10 @@ How it is hosted: the GitHub repo `mctar/clock` publishes from `main` with GitHu
   kept small, so an old tablet doesn't redraw the whole face every frame. On a 2026 laptop, a whole minute
   of seconds painting takes 1 to 8 ms of work, depending on the style, and the clock as a whole uses about
   1% of one processor core. In Renaissance, a whole twelve-hour notebook page is drawn up in under 3 ms and
-  painted in about 7 ms. Ledger is the lightest of all: about 1 ms of work a second. Knit, Woodcut, Almanac and Moss
-  are made of up to about 7,000 small marks to a ring, but none of them takes longer than Oil to paint three full rings
-  (about 45 ms). Woodcut and Relay take the longest to plan a new hours ring, about 10 ms. The debug line
+  painted in about 7 ms. Ledger is the lightest of all: about 1 ms of work a second. The newer styles are made of up
+  to about 7,000 small marks to a ring, but none of them takes longer than Oil to paint three full rings (about 45 ms).
+  Woodcut and Relay take the longest to plan a new hours ring, about 10 ms. Spectre builds its plane of tiles once, in
+  a few milliseconds, and keeps it. The debug line
   (`?debug=1`) shows the work per second on the tablet itself.
 - **Effects that change over time are cheap.** The gloss of fresh paint is redrawn about twelve times a
   second on the small seconds layer and every second and a half on the rest. The paper grain is one small
@@ -374,6 +442,11 @@ Everything is in `index.html`:
 - These four lay their marks down through `series`, each at its own moment and always in the same order. So the
   picture comes out the same live as after a reload. With `?debug=1`, `clockDebug.same(60)` in the browser console
   checks this by counting the pixels that differ.
+- Holly, Maths, Ants and Railway are made in `makeHolly`, `makeMaths`, `makeAnts` and `makeRail`. `GRAPHS` holds the
+  functions for Maths, `TRACK` where the rails run on each ring, and `wagonBody` the kinds of wagon.
+- Spectre: `SP_PTS` is the tile, `SP_RULES` and `spSuper` the substitution rules, `SPECTRE_EDGE` the size of the tiles
+  on each ring, and `SP_COLOUR` which colour each part of the pattern gets.
+- The menu lists the styles in `MENU_STYLES`, and `flowMenu` arranges them into rows that fit the circle.
 - Relay: `relayOrder` sets whose hour it is, and `makeRelay` puts the panels together.
 - How each style's full ring is cleared is in `WIPES`.
-- Which style each day gets under Daily is in `dailyStyle`, and the ten that take turns are in `TURNS`.
+- Which style each day gets under Daily is in `dailyStyle`, and the fourteen that take turns are in `TURNS`.
