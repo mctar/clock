@@ -47,7 +47,7 @@ touchable, and nothing is shown until you tap.
 | **Crayon** | A firm line round each field, then diagonal hatching and a lighter pass across it. The wax skips over the paper's tooth. | Orchard: deep green, leaf, mustard, tomato, cream |
 | **Cut paper** | One flat piece of coloured paper per field, laid down clockwise, with a soft shadow. The easiest to read from across a room. | Bauhaus: near-black, cobalt, red, yellow, stone |
 | **Mosaic** | Tiles set one at a time in rows that follow the ring, with grout between. | Clay: umber, terracotta, ochre, sage, bone |
-| **Ink** | Broad ink strokes in greys that dry into white streaks, on fibrous paper, with a small red seal at the end of each hour. | Sumi: ink greys with a touch of vermilion |
+| **Ink** | Broad ink strokes in greys that dry into white streaks, on fibrous paper. | Sumi: ink greys with a touch of vermilion |
 | **Renaissance** | No fields and no numbers: a polymath's notebook drawn with a quill on laid paper. See below. | Codex: iron-gall ink, sepia, red chalk, ochre, white chalk |
 | **Ledger** | The opposite of Renaissance: a ruled sheet, filled in one cell at a time by a fixed rule, the same every day. See below. | Ledger: bottle green, ledger green, sage, straw, cream |
 | **Knit** | Wool, stitch by stitch, over a knitting chart, with a wooden needle at "now". See below. | Lopi: black sheep, fjord blue, madder red, oatmeal, white |
